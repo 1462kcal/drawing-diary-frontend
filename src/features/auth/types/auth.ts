@@ -1,5 +1,5 @@
 export interface LoginRequest {
-  email: string;
+  loginId: string;
   password: string;
 }
 
@@ -10,9 +10,10 @@ export interface LoginResponse {
 }
 
 export interface SignupRequest {
-  email: string;
+  loginId: string;
   password: string;
   nickname: string;
+  email?: string;
 }
 
 export interface SignupResponse {

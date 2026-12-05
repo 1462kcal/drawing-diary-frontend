@@ -7,6 +7,8 @@ import { CanvasStage, Toolbar, Sidebar, DiaryEditor } from "../features/canvas";
 import { getRoomCanvas, saveRoomCanvas, submitRoom } from "../api/room";
 import { uploadImage } from "../api/image";
 
+import { useCanvasStore } from "../features/canvas/store/canvasStore";
+
 import "../features/canvas/styles/canvas.css";
 
 export default function CanvasPage() {
@@ -21,6 +23,13 @@ export default function CanvasPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Zustand Canvas Store
+  const setCanvasImageData = useCanvasStore(
+    (state) => state.setCanvasImageData,
+  );
+
+  const resetCanvas = useCanvasStore((state) => state.resetCanvas);
 
   // ========================================
   // Room ID 확인
@@ -39,32 +48,56 @@ export default function CanvasPage() {
       return;
     }
 
+    let cancelled = false;
+
     const loadRoomCanvas = async () => {
       try {
         setIsLoading(true);
 
+        // 이전 Room의 Canvas 데이터 초기화
+        resetCanvas();
+
+        setTitle("");
+        setContent("");
+
         const data = await getRoomCanvas(numericRoomId);
 
-        if (data.title) {
+        // Room 이동 등으로 요청이 취소된 경우 처리하지 않음
+        if (cancelled) return;
+
+        // 기존 제목 복원
+        if (data.title !== null) {
           setTitle(data.title);
         }
 
-        if (data.content) {
+        // 기존 내용 복원
+        if (data.content !== null) {
           setContent(data.content);
         }
 
+        // 기존 Canvas 이미지 복원
+        setCanvasImageData(data.canvasData);
+
         console.log("기존 Canvas 데이터:", data.canvasData);
       } catch (error) {
+        if (cancelled) return;
+
         console.error("Canvas 불러오기 실패:", error);
 
         alert("그림일기 작업 공간을 불러오지 못했습니다.");
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     };
 
     loadRoomCanvas();
-  }, [roomId, numericRoomId, navigate]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [roomId, numericRoomId, navigate, resetCanvas, setCanvasImageData]);
 
   // ========================================
   // 현재 Canvas 데이터 생성

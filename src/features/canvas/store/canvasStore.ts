@@ -64,6 +64,15 @@ interface CanvasStore {
 
   recentColors: string[];
   addRecentColor: (color: string) => void;
+
+  // ===========================
+  // Canvas Image
+  // ===========================
+
+  canvasImageData: string | null;
+
+  setCanvasImageData: (imageData: string | null) => void;
+  resetCanvas: () => void;
 }
 
 const createLayer = (name: string): CanvasLayer => ({
@@ -351,9 +360,9 @@ export const useCanvasStore = create<CanvasStore>((set) => {
 
         const stroke = state.redoStack[state.redoStack.length - 1];
 
-        // Stroke가 존재하는 Layer 찾기
-        const targetLayer = state.layers.find((layer) =>
-          layer.strokes.some((currentStroke) => currentStroke.id === stroke.id),
+        // Stroke가 원래 속했던 Layer 찾기
+        const targetLayer = state.layers.find(
+          (layer) => layer.id === stroke.layerId,
         );
 
         // 현재 구조에서는 삭제된 Layer에 대한
@@ -396,6 +405,34 @@ export const useCanvasStore = create<CanvasStore>((set) => {
 
         return {
           recentColors: [color, ...colors].slice(0, 16),
+        };
+      }),
+
+    // ===========================
+    // Canvas Image
+    // ===========================
+
+    canvasImageData: null,
+
+    // 저장된 Canvas 이미지 설정
+    setCanvasImageData: (imageData) =>
+      set({
+        canvasImageData: imageData,
+      }),
+
+    // Canvas 초기화
+    resetCanvas: () =>
+      set(() => {
+        const newLayer = createLayer("Layer 1");
+
+        return {
+          layers: [newLayer],
+          selectedLayerId: newLayer.id,
+
+          undoStack: [],
+          redoStack: [],
+
+          canvasImageData: null,
         };
       }),
   };

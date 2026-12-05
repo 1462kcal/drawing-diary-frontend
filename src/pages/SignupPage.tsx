@@ -9,6 +9,7 @@ import "../features/auth/styles/signup.css";
 export default function SignupPage() {
   const navigate = useNavigate();
 
+  const [loginId, setLoginId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [nickname, setNickname] = useState("");
@@ -21,8 +22,8 @@ export default function SignupPage() {
 
     setError("");
 
-    if (!email || !password || !nickname) {
-      setError("이메일, 비밀번호, 닉네임을 모두 입력해주세요.");
+    if (!loginId || !password || !nickname) {
+      setError("아이디, 비밀번호, 닉네임을 입력해주세요.");
 
       return;
     }
@@ -31,7 +32,8 @@ export default function SignupPage() {
       setLoading(true);
 
       await signup({
-        email,
+        loginId,
+        email: email || undefined,
         password,
         nickname,
       });
@@ -84,11 +86,23 @@ export default function SignupPage() {
 
           <form onSubmit={handleSubmit} className="auth-form">
             <label className="auth-field">
+              <span>ID</span>
+
+              <input
+                type="text"
+                placeholder="사용할 아이디를 입력해주세요"
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+                disabled={loading}
+              />
+            </label>
+
+            <label className="auth-field">
               <span>EMAIL</span>
 
               <input
                 type="email"
-                placeholder="이메일을 입력해주세요"
+                placeholder="이메일을 입력해주세요 (선택)"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}

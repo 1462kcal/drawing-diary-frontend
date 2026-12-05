@@ -12,7 +12,7 @@ export default function LoginPage() {
 
   const loginUser = useAuthStore((state) => state.login);
 
-  const [email, setEmail] = useState("");
+  const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -21,10 +21,13 @@ export default function LoginPage() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    console.log("현재 입력된 loginId:", loginId);
+    console.log("현재 입력된 password:", password);
+
     setError("");
 
-    if (!email || !password) {
-      setError("이메일과 비밀번호를 입력해주세요.");
+    if (!loginId || !password) {
+      setError("아이디와 비밀번호를 입력해주세요.");
       return;
     }
 
@@ -32,7 +35,7 @@ export default function LoginPage() {
       setLoading(true);
 
       const response = await login({
-        email,
+        loginId,
         password,
       });
 
@@ -86,13 +89,13 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="auth-form">
             <label className="auth-field">
-              <span>EMAIL</span>
+              <span>ID</span>
 
               <input
-                type="email"
-                placeholder="이메일을 입력해주세요"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                placeholder="아이디를 입력해주세요"
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
                 disabled={loading}
               />
             </label>
