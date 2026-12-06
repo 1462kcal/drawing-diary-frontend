@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { createRoom } from "../../../api/room";
 import { useNavigate } from "react-router-dom";
+
+import { createRoom } from "../../../api/room";
 
 import ProfileSummary from "./ProfileSummary";
 import HomeNavigation from "./HomeNavigation";
@@ -24,16 +25,15 @@ export default function Sidebar({ user, loading = false }: SidebarProps) {
     try {
       setCreatingRoom(true);
 
-      // Room 생성
       const { roomId } = await createRoom();
 
-      console.log("생성된 roomId:", roomId);
-
-      // 생성된 Room으로 Canvas 이동
-      navigate(`/canvas/${roomId}`);
+      navigate(`/room/${roomId}`);
     } catch (error) {
       console.error("Room 생성 실패:", error);
-      alert("그림일기를 만들 수 없어요. 잠시 후 다시 시도해주세요.");
+
+      alert(
+        error instanceof Error ? error.message : "그림일기를 만들 수 없습니다.",
+      );
     } finally {
       setCreatingRoom(false);
     }
@@ -54,7 +54,7 @@ export default function Sidebar({ user, loading = false }: SidebarProps) {
         disabled={creatingRoom}
       >
         <span>✦</span>
-        {creatingRoom ? "방 만드는 중..." : "그림일기 쓰기"}
+        {creatingRoom ? "생성 중..." : "그림일기 쓰기"}
       </button>
 
       {!loading && user && (

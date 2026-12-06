@@ -4,7 +4,21 @@ export interface CreateRoomResponse {
   roomId: number;
 }
 
+export interface RoomMember {
+  userId: number;
+  nickname: string;
+  profileImageUrl: string | null;
+}
+
+export interface RoomInfo {
+  roomId: number;
+  status: "WAITING" | "FINISHED";
+  ownerId: number;
+  members: RoomMember[];
+}
+
 export interface RoomCanvasResponse {
+  roomId?: number;
   canvasData: string | null;
   title: string | null;
   content: string | null;
@@ -17,6 +31,60 @@ export interface RoomCanvasResponse {
 export async function createRoom(): Promise<CreateRoomResponse> {
   return apiFetch("/api/rooms", {
     method: "POST",
+  });
+}
+
+// ========================================
+// Room 정보 조회
+// ========================================
+
+export async function getRoom(roomId: number): Promise<RoomInfo> {
+  return apiFetch(`/api/rooms/${roomId}`);
+}
+
+// ========================================
+// 친구 초대
+// ========================================
+
+export async function inviteUsers(
+  roomId: number,
+  invitedUserIds: number[],
+): Promise<void> {
+  return apiFetch(`/api/rooms/${roomId}/invite`, {
+    method: "POST",
+    body: JSON.stringify({
+      invitedUserIds,
+    }),
+  });
+}
+
+// ========================================
+// 초대받은 Room 참여
+// ========================================
+
+export async function joinRoom(roomId: number): Promise<void> {
+  return apiFetch(`/api/rooms/${roomId}/join`, {
+    method: "POST",
+  });
+}
+
+// ========================================
+// Room 나가기
+// ========================================
+
+export async function leaveRoom(roomId: number): Promise<void> {
+  return apiFetch(`/api/rooms/${roomId}/leave`, {
+    method: "DELETE",
+  });
+}
+
+// ========================================
+// Room 삭제 (방장 전용)
+// ========================================
+
+export async function deleteRoom(roomId: number): Promise<void> {
+  return apiFetch(`/api/rooms/${roomId}`, {
+    method: "DELETE",
   });
 }
 
@@ -59,8 +127,9 @@ export async function submitRoom(
     title: string;
     content: string;
     finalImg: string;
-    visibility: "PUBLIC" | "PRIVATE";
+    visibility: "PUBLIC" | "PRIVATE" | "FOLLOWERS_ONLY";
     categoryId: number | null;
+    tags?: string[];
   },
 ) {
   return apiFetch(`/api/rooms/${roomId}/submit`, {

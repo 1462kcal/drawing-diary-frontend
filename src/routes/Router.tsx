@@ -5,6 +5,7 @@ import CanvasPage from "../pages/CanvasPage";
 import LoginPage from "../pages/LoginPage";
 import SignupPage from "../pages/SignupPage";
 import ProfilePage from "../pages/ProfilePage";
+import RoomPage from "../pages/RoomPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
@@ -24,7 +25,13 @@ export default function Router() {
           <Route path="/" element={<HomePage />} />
           <Route path="/popular" element={<HomePage />} />
           <Route path="/ranking" element={<HomePage />} />
+
+          {/* 그림방 */}
+          <Route path="/room/:roomId" element={<RoomPage />} />
+
+          {/* 그림 캔버스 */}
           <Route path="/canvas/:roomId" element={<CanvasPage />} />
+
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Routes>
