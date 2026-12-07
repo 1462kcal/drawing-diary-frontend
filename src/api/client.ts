@@ -1,11 +1,63 @@
-const API_BASE_URL = "https://drawing-diary-production.up.railway.app";
+import { useAuthStore } from "../features/auth/store/authStore";
+import { API_BASE_URL } from "./config";
 
 // ========================================
-// Access Token 갱신
+// 에러 타입
 // ========================================
 
-async function refreshAccessToken(): Promise<string | null> {
-  const refreshToken = localStorage.getItem("refreshToken");
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const DEFAULT_MESSAGES: Record<number, string> = {
+  400: "잘못된 요청입니다.",
+  401: "로그인이 필요합니다.",
+  403: "접근 권한이 없습니다.",
+  404: "요청한 대상을 찾을 수 없습니다.",
+  409: "이미 처리된 요청이거나 충돌이 발생했습니다.",
+  502: "AI 서버와 통신하지 못했습니다.",
+};
+
+// 에러 응답은 3가지 형식이 있음
+// 1) { message }  2) { code, message }  3) Spring 기본 { timestamp, status, error, path }
+// → 상태 코드로 먼저 판단하고, message는 있을 때만 사용
+async function parseError(response: Response): Promise<ApiError> {
+  let message = DEFAULT_MESSAGES[response.status] ?? "요청에 실패했습니다.";
+  let code: string | undefined;
+
+  try {
+    const body = await response.json();
+
+    if (typeof body?.message === "string" && body.message) {
+      message = body.message;
+    }
+
+    if (typeof body?.code === "string") {
+      code = body.code;
+    }
+  } catch {
+    // JSON이 아닌 응답이면 기본 메시지 사용
+  }
+
+  return new ApiError(message, response.status, code);
+}
+
+// ========================================
+// Access Token 갱신 (동시 요청은 한 번만)
+// ========================================
+
+let refreshPromise: Promise<string | null> | null = null;
+
+async function requestRefresh(): Promise<string | null> {
+  const { refreshToken, updateAccessToken } = useAuthStore.getState();
 
   if (!refreshToken) {
     return null;
@@ -14,15 +66,10 @@ async function refreshAccessToken(): Promise<string | null> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        refreshToken,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
     });
 
-    // refresh 실패
     if (!response.ok) {
       return null;
     }
@@ -33,38 +80,44 @@ async function refreshAccessToken(): Promise<string | null> {
       return null;
     }
 
-    // 새 accessToken 저장
-    localStorage.setItem("accessToken", data.accessToken);
+    // localStorage + zustand 둘 다 갱신
+    updateAccessToken(data.accessToken);
 
-    return data.accessToken;
+    return data.accessToken as string;
   } catch (error) {
     console.error("Access Token 갱신 실패:", error);
-
     return null;
   }
 }
 
-// ========================================
-// 인증 정보 삭제
-// ========================================
+function refreshAccessToken(): Promise<string | null> {
+  if (!refreshPromise) {
+    refreshPromise = requestRefresh().finally(() => {
+      refreshPromise = null;
+    });
+  }
 
-function clearAuth() {
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("refreshToken");
-  localStorage.removeItem("userId");
+  return refreshPromise;
 }
 
 // ========================================
 // API 요청
 // ========================================
 
-export async function apiFetch(endpoint: string, options: RequestInit = {}) {
-  let accessToken = localStorage.getItem("accessToken");
-
-  const request = async (token: string | null) => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function apiFetch<T = any>(
+  endpoint: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const request = (token: string | null) => {
     const headers = new Headers(options.headers);
 
-    headers.set("Content-Type", "application/json");
+    // FormData는 브라우저가 boundary와 함께 Content-Type을 붙이므로 건드리면 안 됨
+    const isFormData = options.body instanceof FormData;
+
+    if (options.body && !isFormData && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
 
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
@@ -76,75 +129,34 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
     });
   };
 
-  // ========================================
-  // 1차 요청
-  // ========================================
+  let response = await request(useAuthStore.getState().accessToken);
 
-  let response = await request(accessToken);
-
-  // ========================================
-  // ⭐ 401만 refresh 대상
-  // ========================================
-
+  // 401만 refresh 대상 (403은 권한 문제라 refresh해도 소용없음)
   if (response.status === 401) {
     const newAccessToken = await refreshAccessToken();
 
-    // ======================================
-    // Refresh 성공
-    // ======================================
-
     if (newAccessToken) {
-      accessToken = newAccessToken;
-
-      // 원래 요청 다시 실행
       response = await request(newAccessToken);
     } else {
-      // ====================================
-      // Refresh Token도 만료/무효
-      // ====================================
+      // refresh도 실패 → 로그인 상태 초기화
+      // store의 accessToken이 null이 되면 ProtectedRoute가 /login으로 보내줌
+      // (window.location 이동은 basename 때문에 쓰지 않음)
+      useAuthStore.getState().logout();
 
-      clearAuth();
-
-      window.location.href = "/login";
-
-      throw new Error("로그인이 만료되었습니다. 다시 로그인해주세요.");
+      throw new ApiError(
+        "로그인이 만료되었습니다. 다시 로그인해주세요.",
+        401,
+        "TOKEN_EXPIRED",
+      );
     }
   }
-
-  // ========================================
-  // 403 = 권한 문제
-  // ⭐ refresh하지 않음
-  // ========================================
 
   if (!response.ok) {
-    let message = "요청에 실패했습니다.";
-
-    try {
-      const error = await response.json();
-
-      if (error.message) {
-        message = error.message;
-      }
-
-      if (error.code) {
-        message = error.message ?? message;
-      }
-    } catch {
-      // JSON body가 없는 경우
-    }
-
-    throw new Error(message);
+    throw await parseError(response);
   }
 
-  // ========================================
-  // 204 No Content
-  // ========================================
-
-  if (response.status === 204) {
-    return null;
-  }
-
+  // 본문 없는 200 / 204
   const text = await response.text();
 
-  return text ? JSON.parse(text) : null;
+  return (text ? JSON.parse(text) : null) as T;
 }

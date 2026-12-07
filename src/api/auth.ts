@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "./config";
+
 import type {
   LoginRequest,
   LoginResponse,
@@ -5,23 +7,35 @@ import type {
   SignupResponse,
 } from "../features/auth/types/auth";
 
-const BASE_URL = "https://drawing-diary-production.up.railway.app";
+async function readMessage(response: Response, fallback: string) {
+  try {
+    const body = await response.json();
+
+    if (typeof body?.message === "string" && body.message) {
+      return body.message as string;
+    }
+  } catch {
+    // JSON이 아니면 fallback
+  }
+
+  return fallback;
+}
 
 // ========================================
 // 로그인
 // ========================================
 
 export async function login(data: LoginRequest): Promise<LoginResponse> {
-  const response = await fetch(`${BASE_URL}/api/auth/login`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
 
   if (!response.ok) {
-    throw new Error("이메일 또는 비밀번호가 올바르지 않습니다.");
+    throw new Error(
+      await readMessage(response, "이메일 또는 비밀번호가 올바르지 않습니다."),
+    );
   }
 
   return response.json();
@@ -32,16 +46,14 @@ export async function login(data: LoginRequest): Promise<LoginResponse> {
 // ========================================
 
 export async function signup(data: SignupRequest): Promise<SignupResponse> {
-  const response = await fetch(`${BASE_URL}/api/auth/signup`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
 
   if (!response.ok) {
-    throw new Error("회원가입에 실패했습니다.");
+    throw new Error(await readMessage(response, "회원가입에 실패했습니다."));
   }
 
   return response.json();
@@ -53,19 +65,16 @@ export async function signup(data: SignupRequest): Promise<SignupResponse> {
 
 export interface RefreshResponse {
   accessToken: string;
+  userId: number;
 }
 
 export async function refreshAccessToken(
   refreshToken: string,
 ): Promise<RefreshResponse> {
-  const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      refreshToken,
-    }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken }),
   });
 
   if (!response.ok) {
@@ -76,18 +85,14 @@ export async function refreshAccessToken(
 }
 
 // ========================================
-// 로그아웃
+// 로그아웃 (멱등: 항상 200)
 // ========================================
 
 export async function logout(refreshToken: string): Promise<void> {
-  const response = await fetch(`${BASE_URL}/api/auth/logout`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/logout`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      refreshToken,
-    }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken }),
   });
 
   if (!response.ok) {

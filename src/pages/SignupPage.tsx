@@ -22,9 +22,8 @@ export default function SignupPage() {
 
     setError("");
 
-    if (!loginId || !password || !nickname) {
+    if (!loginId.trim() || !password || !nickname.trim()) {
       setError("아이디, 비밀번호, 닉네임을 입력해주세요.");
-
       return;
     }
 
@@ -32,10 +31,10 @@ export default function SignupPage() {
       setLoading(true);
 
       await signup({
-        loginId,
-        email: email || undefined,
+        loginId: loginId.trim(),
+        email: email.trim() || undefined,
         password,
-        nickname,
+        nickname: nickname.trim(),
       });
 
       alert("회원가입이 완료되었습니다.");
@@ -94,6 +93,7 @@ export default function SignupPage() {
                 value={loginId}
                 onChange={(e) => setLoginId(e.target.value)}
                 disabled={loading}
+                autoComplete="username"
               />
             </label>
 
@@ -106,6 +106,7 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
+                autoComplete="email"
               />
             </label>
 
@@ -118,6 +119,7 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
+                autoComplete="new-password"
               />
             </label>
 

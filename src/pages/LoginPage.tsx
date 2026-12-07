@@ -21,12 +21,9 @@ export default function LoginPage() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    console.log("현재 입력된 loginId:", loginId);
-    console.log("현재 입력된 password:", password);
-
     setError("");
 
-    if (!loginId || !password) {
+    if (!loginId.trim() || !password) {
       setError("아이디와 비밀번호를 입력해주세요.");
       return;
     }
@@ -35,15 +32,13 @@ export default function LoginPage() {
       setLoading(true);
 
       const response = await login({
-        loginId,
+        loginId: loginId.trim(),
         password,
       });
 
       loginUser(response.accessToken, response.refreshToken, response.userId);
 
-      navigate("/", {
-        replace: true,
-      });
+      navigate("/", { replace: true });
     } catch (error) {
       console.error(error);
 
@@ -97,6 +92,7 @@ export default function LoginPage() {
                 value={loginId}
                 onChange={(e) => setLoginId(e.target.value)}
                 disabled={loading}
+                autoComplete="username"
               />
             </label>
 
@@ -109,6 +105,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
+                autoComplete="current-password"
               />
             </label>
 
