@@ -1,0 +1,436 @@
+.dd-page {
+  --pink: #e7a9bc;
+  --pink-light: #f4ccd8;
+  --pink-pale: #fff4f7;
+  --pink-dark: #a66d80;
+
+  --cream: #fffdf9;
+
+  --text: #50484a;
+  --text-light: #8d8084;
+
+  --line: #918286;
+  --line-light: #d9cdd0;
+
+  min-height: 100vh;
+
+  box-sizing: border-box;
+
+  padding: 10px;
+
+  background-color: #fffafa;
+
+  background-image: radial-gradient(#d8cdd0 0.55px, transparent 0.55px);
+
+  background-size: 5px 5px;
+
+  color: var(--text);
+
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+.dd-window {
+  width: min(760px, 100%);
+
+  margin: 0 auto;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--line);
+
+  background: var(--cream);
+}
+
+.dd-titlebar {
+  height: 34px;
+
+  padding: 0 12px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  border-bottom: 1px solid var(--line);
+
+  background: var(--pink-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+}
+
+.dd-controls {
+  display: flex;
+
+  gap: 5px;
+}
+
+.dd-controls span {
+  width: 9px;
+  height: 9px;
+
+  border: 1px solid var(--line);
+
+  border-radius: 50%;
+
+  background: var(--cream);
+}
+
+.dd-body {
+  padding: 20px;
+}
+
+/* 공통 */
+
+.dd-link {
+  border: none;
+
+  background: transparent;
+
+  color: var(--pink-dark);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.dd-link:hover {
+  text-decoration: underline;
+}
+
+.dd-danger {
+  color: #b45454;
+}
+
+.dd-state {
+  padding: 60px 16px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 10px;
+
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 13px;
+
+  text-align: center;
+}
+
+.dd-error {
+  margin-top: 14px;
+
+  color: #b45454;
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+}
+
+/* 일기 */
+
+.dd-paper {
+  padding: 20px;
+
+  border: 1px solid var(--line-light);
+
+  background: var(--pink-pale);
+}
+
+.dd-meta {
+  display: flex;
+
+  justify-content: space-between;
+
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 11px;
+}
+
+.dd-title {
+  margin: 12px 0 14px;
+
+  font-size: 22px;
+
+  font-weight: 700;
+}
+
+.dd-image {
+  width: 100%;
+
+  overflow: hidden;
+
+  border: 1px solid var(--line-light);
+
+  background: var(--cream);
+}
+
+.dd-image img {
+  width: 100%;
+
+  display: block;
+}
+
+.dd-image-empty {
+  padding: 60px 0;
+
+  color: var(--pink);
+
+  font-size: 32px;
+
+  text-align: center;
+}
+
+.dd-content {
+  margin-top: 16px;
+
+  font-size: 14px;
+
+  line-height: 1.8;
+
+  white-space: pre-wrap;
+}
+
+.dd-tags {
+  margin-top: 14px;
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+}
+
+.dd-tags span {
+  padding: 2px 8px;
+
+  border: 1px solid var(--line-light);
+
+  background: var(--cream);
+
+  color: var(--pink-dark);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 11px;
+}
+
+.dd-actions {
+  margin-top: 18px;
+
+  padding-top: 12px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  border-top: 1px dashed var(--line-light);
+}
+
+.dd-like-area {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+.dd-like-button {
+  border: none;
+
+  background: transparent;
+
+  color: var(--pink-dark);
+
+  font-size: 22px;
+
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.dd-like-button.liked {
+  color: #e0708f;
+}
+
+.dd-like-button:disabled {
+  opacity: 0.5;
+
+  cursor: default;
+}
+
+.dd-likers {
+  margin-top: 10px;
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+}
+
+/* 댓글 */
+
+.dd-comments {
+  margin-top: 22px;
+}
+
+.dd-section-label {
+  margin-bottom: 10px;
+
+  color: var(--pink-dark);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 11px;
+
+  letter-spacing: 0.08em;
+}
+
+.dd-empty {
+  padding: 20px 0;
+
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+
+  text-align: center;
+}
+
+.dd-comment-list {
+  margin: 0;
+
+  padding: 0;
+
+  list-style: none;
+}
+
+.dd-comment {
+  padding: 12px 0;
+
+  border-bottom: 1px dashed var(--line-light);
+}
+
+.dd-comment-head {
+  display: flex;
+
+  align-items: baseline;
+
+  gap: 8px;
+
+  font-size: 12px;
+}
+
+.dd-comment-head span {
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 10px;
+}
+
+.dd-comment p {
+  margin: 6px 0 0;
+
+  font-size: 13px;
+
+  line-height: 1.6;
+
+  white-space: pre-wrap;
+}
+
+.dd-comment-buttons {
+  margin-top: 6px;
+
+  display: flex;
+
+  gap: 10px;
+}
+
+.dd-comment-form textarea,
+.dd-edit textarea {
+  width: 100%;
+
+  min-height: 70px;
+
+  box-sizing: border-box;
+
+  padding: 10px;
+
+  resize: vertical;
+
+  border: 1px solid var(--line-light);
+
+  background: var(--cream);
+
+  color: var(--text);
+
+  font-family: inherit;
+
+  font-size: 13px;
+}
+
+.dd-comment-form {
+  margin-top: 14px;
+}
+
+.dd-form-footer {
+  margin-top: 6px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+}
+
+.dd-form-footer small {
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 10px;
+}
+
+.dd-submit {
+  padding: 6px 14px;
+
+  border: 1px solid var(--line);
+
+  background: var(--pink-light);
+
+  color: var(--text);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.dd-submit:disabled {
+  opacity: 0.5;
+
+  cursor: default;
+}

@@ -6,6 +6,7 @@ import LoginPage from "../pages/LoginPage";
 import SignupPage from "../pages/SignupPage";
 import ProfilePage from "../pages/ProfilePage";
 import RoomPage from "../pages/RoomPage";
+import DiaryDetailPage from "../pages/DiaryDetailPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
@@ -31,6 +32,9 @@ export default function Router() {
 
           {/* 그림 캔버스 */}
           <Route path="/canvas/:roomId" element={<CanvasPage />} />
+
+          {/* 일기 상세 */}
+          <Route path="/diary/:diaryId" element={<DiaryDetailPage />} />
 
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
