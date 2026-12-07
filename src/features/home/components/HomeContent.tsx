@@ -18,14 +18,14 @@ const tabInfo = {
     description: "오늘 내 친구들은...",
   },
   popular: {
-    label: "POPULAR",
-    title: "popular diaries",
-    description: "이건 좋아요한 일기로 수정해라",
+    label: "EXPLORE",
+    title: "explore diaries",
+    description: "새로 올라온 공개 그림일기",
   },
   ranking: {
     label: "RANKING",
     title: "ranking",
-    description: "이번 주 인기 그림일기",
+    description: "AI 점수와 좋아요로 매긴 인기 그림일기",
   },
 };
 

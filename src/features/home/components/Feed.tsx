@@ -1,54 +1,72 @@
-import FeedCard, { type FeedItem } from "./FeedCard";
+import FeedCard from "./FeedCard";
 
-const mockFeeds: FeedItem[] = [
-  {
-    id: 1,
-    nickname: "이케아연필도둑",
-    profileImageUrl: null,
-    title:
-      "그림일기그림일기그림일기그림일기그림일기그림일기그림일기그림일기그림일기그림일기그림일기그림일기그림일기",
-    content: "친구와 함께 그림을 그렸다.",
-    imageUrl: null,
-  },
-  {
-    id: 2,
-    nickname: "모노쿠마",
-    profileImageUrl: null,
-    title: "우뿌뿌뿌",
-    content:
-      "우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌우뿌뿌뿌뿌",
-    imageUrl: null,
-  },
-  {
-    id: 3,
-    nickname: "ㅇㅊ",
-    profileImageUrl: null,
-    title: "돈이없어",
-    content: "가챠망햇어",
-    imageUrl: null,
-  },
-];
+import { useDiaryPages } from "../hooks/useDiaryPages";
+import { getFeed } from "../services/homeService";
+
+import type { FeedDiary } from "../types/feed";
+
+// 훅에 넘기는 함수는 참조가 고정되어야 하므로 컴포넌트 밖에 선언
+const fetchFeed = (cursor?: number): Promise<FeedDiary[]> => getFeed(cursor);
 
 export default function Feed() {
+  const { items, loading, loadingMore, error, hasMore, loadMore, reload } =
+    useDiaryPages(fetchFeed);
+
+  if (loading) {
+    return (
+      <section className="feed-section">
+        <div className="feed-state">불러오는 중...</div>
+      </section>
+    );
+  }
+
+  if (error && items.length === 0) {
+    return (
+      <section className="feed-section">
+        <div className="feed-state">
+          <p>! {error}</p>
+
+          <button type="button" className="text-button" onClick={reload}>
+            다시 시도 →
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <section className="feed-section">
+        <div className="feed-state">
+          <p>아직 피드가 비어있어요.</p>
+          <p>다른 사람을 팔로우하면 일기가 여기에 나타나요.</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="feed-section">
-      {/* <div className="feed-section-header">
-        <div>
-          <span className="feed-small-label">LATEST POSTS</span>
-
-          <h2>피드</h2>
-        </div>
-
-        <button type="button" className="text-button">
-          전체 보기 →
-        </button>
-      </div> */}
-
       <div className="feed-list">
-        {mockFeeds.map((feed, index) => (
-          <FeedCard key={feed.id} item={feed} index={index} />
+        {items.map((diary, index) => (
+          <FeedCard key={diary.id} item={diary} index={index} />
         ))}
       </div>
+
+      {error && <p className="feed-state">! {error}</p>}
+
+      {hasMore && (
+        <div className="feed-more">
+          <button
+            type="button"
+            className="text-button"
+            onClick={loadMore}
+            disabled={loadingMore}
+          >
+            {loadingMore ? "불러오는 중..." : "더 보기 ↓"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
