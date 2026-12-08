@@ -7,6 +7,7 @@ import SignupPage from "../pages/SignupPage";
 import ProfilePage from "../pages/ProfilePage";
 import RoomPage from "../pages/RoomPage";
 import DiaryDetailPage from "../pages/DiaryDetailPage";
+import NotificationsPage from "../pages/NotificationsPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
@@ -35,6 +36,9 @@ export default function Router() {
 
           {/* 일기 상세 */}
           <Route path="/diary/:diaryId" element={<DiaryDetailPage />} />
+
+          {/* 알림 */}
+          <Route path="/notifications" element={<NotificationsPage />} />
 
           <Route path="/profile" element={<ProfilePage />} />
         </Route>

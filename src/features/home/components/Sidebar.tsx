@@ -6,6 +6,8 @@ import { createRoom } from "../../../api/room";
 import ProfileSummary from "./ProfileSummary";
 import HomeNavigation from "./HomeNavigation";
 
+import { useUnreadCount } from "../../notification/hooks/useUnreadCount";
+
 import type { User } from "../types/user";
 
 import LogoutButton from "../../../components/common/LogoutButton";
@@ -18,6 +20,8 @@ interface SidebarProps {
 export default function Sidebar({ user, loading = false }: SidebarProps) {
   const [creatingRoom, setCreatingRoom] = useState(false);
   const navigate = useNavigate();
+
+  const unreadCount = useUnreadCount();
 
   const handleCreateDiary = async () => {
     if (creatingRoom) return;
@@ -41,7 +45,12 @@ export default function Sidebar({ user, loading = false }: SidebarProps) {
 
   return (
     <aside className="home-sidebar">
-      <ProfileSummary user={user} loading={loading} />
+      <ProfileSummary
+        user={user}
+        loading={loading}
+        unreadCount={unreadCount}
+        onNotificationClick={() => navigate("/notifications")}
+      />
 
       <div className="sidebar-navigation">
         <HomeNavigation />

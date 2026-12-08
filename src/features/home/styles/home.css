@@ -1791,3 +1791,36 @@
 
   object-fit: cover;
 }
+
+/* 알림 뱃지 */
+.my-space-notification {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+
+  top: -7px;
+  right: -7px;
+
+  min-width: 13px;
+  height: 13px;
+
+  padding: 0 3px;
+
+  box-sizing: border-box;
+
+  border-radius: 7px;
+
+  background: #e0708f;
+
+  color: #fff;
+
+  font-family: "Courier New", monospace;
+
+  font-size: 8px;
+
+  line-height: 13px;
+
+  text-align: center;
+}
