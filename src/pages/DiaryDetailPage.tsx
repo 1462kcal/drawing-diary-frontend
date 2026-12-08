@@ -9,6 +9,7 @@ import AiScorePanel from "../features/diary/components/AiScorePanel";
 import DiaryEditDialog from "../features/diary/components/DiaryEditDialog";
 import ManuscriptText from "../features/diary/components/ManuscriptText";
 import MoodPanel from "../features/diary/components/MoodPanel";
+import ShortsPanel from "../features/diary/components/ShortsPanel";
 
 import {
   createComment,
@@ -424,6 +425,8 @@ export default function DiaryDetailPage() {
         <AiScorePanel diaryId={id} canScore={isCollaborator} />
 
         <MoodPanel diary={diary} showTrackerLink={isCollaborator} />
+
+        <ShortsPanel diary={diary} author={author?.nickname} />
 
         {showEdit && diary && (
           <DiaryEditDialog

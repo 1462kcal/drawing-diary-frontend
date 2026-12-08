@@ -603,3 +603,62 @@ button.dd-liker:hover {
   color: var(--ink-3);
   font-size: 14px;
 }
+
+/* =========================================================
+   Shorts (그림일기 쇼츠)
+   ========================================================= */
+.shorts-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.shorts-empty p {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.shorts-empty .mood-bar {
+  width: 100%;
+}
+
+.shorts-note {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.shorts-make,
+.shorts-download,
+.shorts-actions .pd-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shorts-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.shorts-video {
+  width: min(280px, 100%);
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.shorts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.shorts-download {
+  text-decoration: none;
+}

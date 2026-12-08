@@ -381,7 +381,7 @@ function ProfileContent({ userParam }: { userParam: string | undefined }) {
                     type="button"
                     onClick={() => navigate(`/diary/${currentDiary.id}`)}
                   >
-                    댓글 · 좋아요 보기
+                    상세 보기
                   </button>
                 </div>
               )}
@@ -407,7 +407,6 @@ function ProfileContent({ userParam }: { userParam: string | undefined }) {
             />
           </aside>
         </div>
-
       </div>
 
       {(dialog === "followers" || dialog === "followings") && (
