@@ -4,12 +4,16 @@
 // AI 서버 /ai/shorts 와 같은 구성(인트로 → 그림 확대·이동 + 자막 → 아웃트로)
 // ========================================
 
+import { createBgm } from "./shortsMusic";
+import type { MusicMood } from "./shortsMusic";
+
 export interface ShortsInput {
   imageSrc: string; // data URL 권장 (다른 도메인 이미지는 CORS 필요)
   title: string;
   content: string;
   date: string; // 화면에 보일 날짜 문자열
   author?: string;
+  music?: MusicMood | null; // 있으면 그림 색채에 맞는 배경 음악을 넣음
 }
 
 export interface ShortsResult {
@@ -38,8 +42,19 @@ export function isShortsSupported() {
   );
 }
 
-function pickMimeType(): { mime: string; extension: "mp4" | "webm" } {
+function pickMimeType(withAudio: boolean): {
+  mime: string;
+  extension: "mp4" | "webm";
+} {
   const candidates: [string, "mp4" | "webm"][] = [
+    ...(withAudio
+      ? ([
+          ["video/mp4;codecs=avc1,mp4a.40.2", "mp4"],
+          ["video/mp4;codecs=avc1,opus", "mp4"],
+          ["video/webm;codecs=vp9,opus", "webm"],
+          ["video/webm;codecs=vp8,opus", "webm"],
+        ] as [string, "mp4" | "webm"][])
+      : []),
     ["video/mp4;codecs=avc1", "mp4"],
     ["video/mp4", "mp4"],
     ["video/webm;codecs=vp9", "webm"],
@@ -304,14 +319,29 @@ export async function renderShorts(
   if (!ctx) throw new Error("캔버스를 만들 수 없어요.");
 
   const captions = buildCaptions(ctx, input.content);
-  const { mime, extension } = pickMimeType();
+  // 배경 음악 (실패해도 영상은 만들도록)
+  let bgm: ReturnType<typeof createBgm> | null = null;
+  if (input.music) {
+    try {
+      bgm = createBgm(input.music, DURATION / 1000);
+    } catch (error) {
+      console.warn("배경 음악 생성 실패, 음악 없이 진행:", error);
+    }
+  }
+
+  const { mime, extension } = pickMimeType(Boolean(bgm));
 
   drawFrame(ctx, 0, image, input, captions);
 
-  const stream = canvas.captureStream(FPS);
+  const videoStream = canvas.captureStream(FPS);
+  const stream = new MediaStream([
+    ...videoStream.getVideoTracks(),
+    ...(bgm ? bgm.stream.getAudioTracks() : []),
+  ]);
   const recorder = new MediaRecorder(stream, {
     ...(mime ? { mimeType: mime } : {}),
     videoBitsPerSecond: 4_000_000,
+    audioBitsPerSecond: 128_000,
   });
 
   const chunks: Blob[] = [];
@@ -324,6 +354,7 @@ export async function renderShorts(
   });
 
   recorder.start(250);
+  bgm?.start();
   const startedAt = performance.now();
 
   // 탭이 백그라운드여도 멈추지 않도록 rAF 대신 타이머로 프레임 그리기
@@ -343,6 +374,8 @@ export async function renderShorts(
   recorder.stop();
   await stopped;
   stream.getTracks().forEach((track) => track.stop());
+  videoStream.getTracks().forEach((track) => track.stop());
+  bgm?.stop();
 
   const blob = new Blob(chunks, { type: mime.split(";")[0] || "video/webm" });
 

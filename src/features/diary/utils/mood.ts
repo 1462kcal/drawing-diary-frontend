@@ -19,6 +19,7 @@ export interface MoodResult {
   saturation: number; // 채도 0~100 (HSV의 S 평균)
   achromatic: number; // 무채색 비율 0~100 (채도가 아주 낮은 픽셀 비율)
   palette: string[]; // 대표색 hex 최대 5개 (많이 쓴 순)
+  paletteRatios: number[]; // 대표색별 비율 0~1 (서버 dominantColors.ratio와 같음)
   score: number; // Pleasure 지수 × 100 (0~91)
   label: string; // 한 줄 무드 이름
 }
@@ -112,18 +113,18 @@ export async function analyzeImage(src: string): Promise<MoodResult> {
       saturation: 0,
       achromatic: 0,
       palette: [],
+      paletteRatios: [],
       score: 0,
       label: "빈 그림",
     };
   }
 
   // 많이 쓴 순 5개 (서버처럼 양자화된 값 그대로: 채널값 = 단계 × 32)
-  const palette = [...buckets.entries()]
-    .sort((x, y) => y[1] - x[1])
-    .slice(0, 5)
-    .map(([key]) =>
-      toHex(((key >> 6) & 7) * 32, ((key >> 3) & 7) * 32, (key & 7) * 32),
-    );
+  const top = [...buckets.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5);
+  const palette = top.map(([key]) =>
+    toHex(((key >> 6) & 7) * 32, ((key >> 3) & 7) * 32, (key & 7) * 32),
+  );
+  const paletteRatios = top.map(([, n]) => n / count);
 
   const brightness = Math.round((sumV / count) * 100);
   const saturation = Math.round((sumS / count) * 100);
@@ -134,6 +135,7 @@ export async function analyzeImage(src: string): Promise<MoodResult> {
     saturation,
     achromatic,
     palette,
+    paletteRatios,
     score: moodScore(brightness, saturation),
     label: moodLabel(brightness, saturation),
   };

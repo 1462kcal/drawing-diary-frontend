@@ -2,6 +2,7 @@ import { Clapperboard, Download, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { formatDate } from "../utils/format";
+import { analyzeDiaryMood } from "../utils/mood";
 import { isShortsSupported, renderShorts } from "../utils/shorts";
 import type { ShortsResult } from "../utils/shorts";
 import type { DiaryDetail } from "../types/diary";
@@ -25,6 +26,7 @@ export default function ShortsPanel({ diary, author }: ShortsPanelProps) {
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<ShortsResult | null>(null);
   const [error, setError] = useState("");
+  const [withMusic, setWithMusic] = useState(true);
 
   // 만든 영상 URL 정리
   useEffect(() => {
@@ -44,6 +46,17 @@ export default function ShortsPanel({ diary, author }: ShortsPanelProps) {
     setProgress(0);
 
     try {
+      // 배경 음악 분위기는 그림 무드(명도·채도)로 결정
+      let music = null;
+      if (withMusic) {
+        try {
+          const mood = await analyzeDiaryMood(diary);
+          music = { brightness: mood.brightness, saturation: mood.saturation };
+        } catch {
+          music = { brightness: 70, saturation: 40 };
+        }
+      }
+
       const made = await renderShorts(
         {
           imageSrc: src,
@@ -51,6 +64,7 @@ export default function ShortsPanel({ diary, author }: ShortsPanelProps) {
           content: diary.content,
           date: formatDate(diary.createdAt),
           author,
+          music,
         },
         setProgress,
       );
@@ -101,6 +115,16 @@ export default function ShortsPanel({ diary, author }: ShortsPanelProps) {
       ) : (
         <div className="shorts-empty">
           <p>그림과 일기 내용으로 SNS에 올리기 좋은 15초 영상을 만들어요.</p>
+
+          <label className="shorts-option">
+            <input
+              type="checkbox"
+              checked={withMusic}
+              onChange={(e) => setWithMusic(e.target.checked)}
+              disabled={making}
+            />
+            그림 분위기에 맞는 배경 음악 넣기
+          </label>
 
           <button
             type="button"

@@ -662,3 +662,247 @@ button.dd-liker:hover {
 .shorts-download {
   text-decoration: none;
 }
+
+/* ---------- 무드 트래커: 월간 ---------- */
+.mood-intro-text {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mood-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.mood-month-nav strong {
+  min-width: 120px;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.mood-month-nav .icon-btn:disabled {
+  opacity: 0.3;
+}
+
+.mood-month-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mood-month-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.mood-month-stats small {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mood-month-stats strong {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mood-month-stats strong small {
+  margin-left: 2px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.mood-month-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mood-month-label {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.mood-month-label small {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.mood-chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mood-chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.mood-chart-axis {
+  fill: var(--ink-3);
+  font-size: 13px;
+  font-family: var(--font);
+}
+
+.mood-chart-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mood-chart-point {
+  cursor: pointer;
+  outline: none;
+}
+
+.mood-chart .dot {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  transition: r 0.15s;
+}
+
+.mood-chart .dot.big {
+  fill: var(--ink);
+}
+
+.mood-chart-point:hover .dot,
+.mood-chart-point:focus .dot {
+  fill: var(--ink);
+}
+
+.mood-chart-big {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  font-family: var(--font);
+}
+
+.mood-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.mood-chart-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.mood-color-bar {
+  display: flex;
+  height: 28px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.mood-color-bar span {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.mood-color-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mood-color-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mood-color-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.mood-big-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+}
+
+.mood-big-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.mood-big-list a:hover {
+  border-color: var(--ink);
+}
+
+.mood-big-list span {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mood-big-list strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mood-big-list em {
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .mood-month-stats strong {
+    font-size: 18px;
+  }
+}
+
+.shorts-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.shorts-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ink);
+}
