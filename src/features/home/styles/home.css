@@ -192,7 +192,7 @@ a.sidebar-profile:hover {
   gap: 12px;
   min-height: var(--topbar-h);
   padding: var(--safe-top) 24px 0;
-  background: rgba(247, 246, 248, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: saturate(180%) blur(14px);
   -webkit-backdrop-filter: saturate(180%) blur(14px);
 }

@@ -8,6 +8,7 @@ import { Stage, Layer, Line, Image as KonvaImage } from "react-konva";
 import useCanvas from "../hooks/useCanvas";
 import { useCanvasStore } from "../store/canvasStore";
 import { useGuideStore } from "../store/guideStore";
+import { toImageSrc } from "../utils/draftRooms";
 
 const CANVAS_WIDTH = 1000;
 const CANVAS_HEIGHT = 700;
@@ -64,10 +65,8 @@ const CanvasStage = forwardRef<Konva.Stage, {}>((_, ref) => {
 
     const image = new window.Image();
 
-    // Base64 문자열 또는 Data URL 모두 처리
-    const imageUrl = canvasImageData.startsWith("data:image")
-      ? canvasImageData
-      : `data:image/png;base64,${canvasImageData}`;
+    // Base64 문자열 / Data URL / 이중 인코딩 모두 처리
+    const imageUrl = toImageSrc(canvasImageData);
 
     image.onload = () => {
       setSavedImage(image);
@@ -141,104 +140,104 @@ const CanvasStage = forwardRef<Konva.Stage, {}>((_, ref) => {
         className="canvas-stage-scaler"
         style={{ transform: `scale(${viewScale})` }}
       >
-      <Stage
-        ref={ref}
-        width={CANVAS_WIDTH}
-        height={CANVAS_HEIGHT}
-        onPointerDown={(e) => {
-          e.evt.preventDefault();
+        <Stage
+          ref={ref}
+          width={CANVAS_WIDTH}
+          height={CANVAS_HEIGHT}
+          onPointerDown={(e) => {
+            e.evt.preventDefault();
 
-          const stage = e.target.getStage();
+            const stage = e.target.getStage();
 
-          if (!stage) return;
+            if (!stage) return;
 
-          startDrawing(stage);
-        }}
-        onPointerMove={(e) => {
-          e.evt.preventDefault();
+            startDrawing(stage);
+          }}
+          onPointerMove={(e) => {
+            e.evt.preventDefault();
 
-          const stage = e.target.getStage();
+            const stage = e.target.getStage();
 
-          if (!stage) return;
+            if (!stage) return;
 
-          draw(stage);
-        }}
-        onPointerUp={(e) => {
-          e.evt.preventDefault();
+            draw(stage);
+          }}
+          onPointerUp={(e) => {
+            e.evt.preventDefault();
 
-          endDrawing();
-        }}
-        onPointerLeave={endDrawing}
-      >
-        {/* ========================================
+            endDrawing();
+          }}
+          onPointerLeave={endDrawing}
+        >
+          {/* ========================================
             AI 가이드 Layer (가장 아래, 내보내기에서 제외)
         ======================================== */}
 
-        {guideImage && guideFrame && (
-          <Layer
-            name={GUIDE_LAYER_NAME}
-            listening={false}
-            visible={guideVisible}
-            opacity={guideOpacity / 100}
-          >
-            <KonvaImage
-              image={guideImage}
-              x={guideFrame.x}
-              y={guideFrame.y}
-              width={guideFrame.width}
-              height={guideFrame.height}
+          {guideImage && guideFrame && (
+            <Layer
+              name={GUIDE_LAYER_NAME}
               listening={false}
-            />
-          </Layer>
-        )}
+              visible={guideVisible}
+              opacity={guideOpacity / 100}
+            >
+              <KonvaImage
+                image={guideImage}
+                x={guideFrame.x}
+                y={guideFrame.y}
+                width={guideFrame.width}
+                height={guideFrame.height}
+                listening={false}
+              />
+            </Layer>
+          )}
 
-        {/* ========================================
+          {/* ========================================
             저장된 이미지 Layer
             기존 그림을 배경 이미지로 표시
         ======================================== */}
 
-        {savedImage && (
-          <Layer listening={false}>
-            <KonvaImage
-              image={savedImage}
-              x={0}
-              y={0}
-              width={CANVAS_WIDTH}
-              height={CANVAS_HEIGHT}
-              listening={false}
-            />
-          </Layer>
-        )}
+          {savedImage && (
+            <Layer listening={false}>
+              <KonvaImage
+                image={savedImage}
+                x={0}
+                y={0}
+                width={CANVAS_WIDTH}
+                height={CANVAS_HEIGHT}
+                listening={false}
+              />
+            </Layer>
+          )}
 
-        {/* ========================================
+          {/* ========================================
             Drawing Layers
             기존 레이어 및 Stroke 렌더링
         ======================================== */}
 
-        {[...layers].reverse().map((canvasLayer) => (
-          <Layer
-            key={canvasLayer.id}
-            visible={canvasLayer.visible}
-            opacity={canvasLayer.opacity / 100}
-          >
-            {canvasLayer.strokes.map((stroke) => (
-              <Line
-                key={stroke.id}
-                points={stroke.points}
-                stroke={stroke.color}
-                strokeWidth={stroke.strokeWidth}
-                opacity={stroke.opacity / 100}
-                lineCap="round"
-                lineJoin="round"
-                tension={0.5}
-                globalCompositeOperation={
-                  stroke.tool === "eraser" ? "destination-out" : "source-over"
-                }
-              />
-            ))}
-          </Layer>
-        ))}
-      </Stage>
+          {[...layers].reverse().map((canvasLayer) => (
+            <Layer
+              key={canvasLayer.id}
+              visible={canvasLayer.visible}
+              opacity={canvasLayer.opacity / 100}
+            >
+              {canvasLayer.strokes.map((stroke) => (
+                <Line
+                  key={stroke.id}
+                  points={stroke.points}
+                  stroke={stroke.color}
+                  strokeWidth={stroke.strokeWidth}
+                  opacity={stroke.opacity / 100}
+                  lineCap="round"
+                  lineJoin="round"
+                  tension={0.5}
+                  globalCompositeOperation={
+                    stroke.tool === "eraser" ? "destination-out" : "source-over"
+                  }
+                />
+              ))}
+            </Layer>
+          ))}
+        </Stage>
       </div>
     </div>
   );

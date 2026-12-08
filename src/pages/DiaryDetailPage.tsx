@@ -7,6 +7,7 @@ import { ApiError } from "../api/client";
 import { useAuthStore } from "../features/auth/store/authStore";
 import AiScorePanel from "../features/diary/components/AiScorePanel";
 import DiaryEditDialog from "../features/diary/components/DiaryEditDialog";
+import ManuscriptText from "../features/diary/components/ManuscriptText";
 
 import {
   createComment,
@@ -341,7 +342,7 @@ export default function DiaryDetailPage() {
             )}
           </div>
 
-          <p className="dd-content">{diary.content}</p>
+          <ManuscriptText text={diary.content} />
 
           {diary.tags.length > 0 && (
             <div className="dd-tags">

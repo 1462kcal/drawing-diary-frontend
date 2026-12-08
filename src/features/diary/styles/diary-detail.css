@@ -16,7 +16,7 @@
   gap: 4px;
   height: calc(var(--topbar-h) + var(--safe-top));
   padding: var(--safe-top) 12px 0;
-  background: rgba(247, 246, 248, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: saturate(180%) blur(14px);
   -webkit-backdrop-filter: saturate(180%) blur(14px);
 }
@@ -395,4 +395,46 @@ button.dd-liker {
 }
 button.dd-liker:hover {
   color: var(--accent);
+}
+
+/* ---------- 원고지 본문 ---------- */
+.ms-wrap {
+  --cell: 34px;
+  width: 100%;
+}
+
+.ms-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ms-grid {
+  display: grid;
+  width: fit-content;
+  margin: 0 auto;
+  border-top: 1px solid var(--grid-strong);
+  border-left: 1px solid var(--grid-strong);
+}
+
+.ms-cell {
+  display: grid;
+  place-items: center;
+  height: var(--cell);
+  border-right: 1px solid var(--grid-strong);
+  border-bottom: 1px solid var(--grid-strong);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: calc(var(--cell) * 0.5);
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .ms-wrap {
+    --cell: 30px;
+  }
 }

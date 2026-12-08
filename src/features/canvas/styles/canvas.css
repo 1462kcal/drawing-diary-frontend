@@ -365,7 +365,7 @@
 .color-swatch {
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid rgba(30, 27, 46, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   transition: transform 0.1s;
 }
 
@@ -650,5 +650,4 @@
   .color-palette-grid {
     grid-template-columns: repeat(8, 1fr);
   }
-
 }

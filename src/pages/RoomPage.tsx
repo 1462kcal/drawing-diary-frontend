@@ -9,6 +9,7 @@ import {
   leaveRoom,
   deleteRoom,
 } from "../api/room";
+import { forgetDraft } from "../features/canvas/utils/draftRooms";
 
 import {
   getFollowers,
@@ -175,6 +176,7 @@ export default function RoomPage() {
 
     try {
       await leaveRoom(id);
+      forgetDraft(id);
       navigate("/");
     } catch (error) {
       alert(
@@ -191,6 +193,7 @@ export default function RoomPage() {
 
     try {
       await deleteRoom(id);
+      forgetDraft(id);
       navigate("/");
     } catch (error) {
       alert(error instanceof Error ? error.message : "방 삭제에 실패했습니다.");
@@ -348,11 +351,13 @@ export default function RoomPage() {
 
                     <span className="room-friend-name">{user.nickname}</span>
 
-                    <span className="room-check">{selected ? (
+                    <span className="room-check">
+                      {selected ? (
                         <Check size={16} aria-hidden="true" />
                       ) : (
                         <Plus size={16} aria-hidden="true" />
-                      )}</span>
+                      )}
+                    </span>
                   </button>
                 );
               })

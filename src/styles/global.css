@@ -1,27 +1,47 @@
 /* =========================================================
+   Font — NanumSquare Neo 가변 폰트 (전체 통일, 굵기 300~900)
+   ========================================================= */
+@font-face {
+  font-family: "NanumSquare Neo";
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/nanumsquareneo@0.0.5/woff2/NanumSquareNeo-Variable.woff2")
+    format("woff2");
+}
+
+/* =========================================================
    Design tokens
    ========================================================= */
 :root {
-  /* color */
-  --bg: #f7f6f8;
+  /* color — 흰 종이 + 검정 연필 */
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f1f0f4;
-  --surface-3: #e9e7ef;
-  --line: #e7e5ec;
-  --line-strong: #d5d2de;
+  --surface-2: #f7f7f7;
+  --surface-3: #f0f0f0;
+  --line: #ececec;
+  --line-strong: #d6d6d6;
 
-  --ink: #1e1b2e;
-  --ink-2: #5b5870;
-  --ink-3: #787590;
+  --ink: #111111;
+  --ink-2: #4d4d4d;
+  --ink-3: #8f8f8f;
 
-  --accent: #cf2f69;
-  --accent-hover: #b8265a;
-  --accent-soft: #fdecf2;
+  /* 원고지 줄 */
+  --grid: #e6e6e6;
+  --grid-strong: #cfcfcf;
+
+  /* 포인트는 검정 하나만 */
+  --accent: #111111;
+  --accent-hover: #2b2b2b;
+  --accent-soft: #f2f2f2;
   --accent-ink: #ffffff;
+  --highlight: #111111;
+  --highlight-soft: #f2f2f2;
+  --tape: transparent;
 
-  --danger: #c93a3a;
-  --danger-soft: #fdeeee;
-  --success: #1f9d6b;
+  --danger: #d93025;
+  --danger-soft: #fdecea;
+  --success: #1e8e3e;
 
   /* shape */
   --r-xs: 6px;
@@ -29,15 +49,21 @@
   --r-md: 14px;
   --r-lg: 20px;
   --r-full: 999px;
+  --r-wobble: 14px;
+  --r-wobble-2: 14px;
 
-  /* elevation: 한 가지 그림자만 사용 (떠 있는 요소 전용) */
-  --shadow-float: 0 12px 32px -8px rgba(30, 27, 46, 0.18),
-    0 2px 6px rgba(30, 27, 46, 0.06);
+  /* elevation: 거의 없음 */
+  --shadow-paper: none;
+  --shadow-float:
+    0 16px 40px -12px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-pop: none;
 
   /* type */
-  --font: "Pretendard Variable", Pretendard, -apple-system,
-    BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui,
-    sans-serif;
+  --font:
+    "NanumSquare Neo", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", system-ui, sans-serif;
+  --font-hand: var(--font);
+  --font-display: var(--font);
 
   /* layout */
   --nav-w: 232px;

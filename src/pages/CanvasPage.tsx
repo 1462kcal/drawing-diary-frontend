@@ -10,6 +10,10 @@ import GuideDialog from "../features/canvas/components/GuideDialog";
 import { GUIDE_LAYER_NAME } from "../features/canvas/components/CanvasStage";
 
 import { getRoomCanvas, saveRoomCanvas, submitRoom } from "../api/room";
+import {
+  forgetDraft,
+  rememberDraft,
+} from "../features/canvas/utils/draftRooms";
 import { uploadImage } from "../api/image";
 
 import { useCanvasStore } from "../features/canvas/store/canvasStore";
@@ -98,18 +102,17 @@ export default function CanvasPage() {
         // Room 이동 등으로 요청이 취소된 경우 처리하지 않음
         if (cancelled) return;
 
-        // 기존 제목 복원
-        if (data.title !== null) {
-          setTitle(data.title);
-        }
-
-        // 기존 내용 복원
-        if (data.content !== null) {
-          setContent(data.content);
-        }
+        // 기존 제목/내용 복원 (null, undefined 모두 빈 값으로)
+        setTitle(data?.title ?? "");
+        setContent(data?.content ?? "");
 
         // 기존 Canvas 이미지 복원
-        setCanvasImageData(data.canvasData);
+        setCanvasImageData(data?.canvasData || null);
+
+        // 저장된 작업이 있는 방이면 "이어서 그리기" 목록에 기록
+        if (data?.canvasData || data?.title || data?.content) {
+          rememberDraft(numericRoomId, data?.title ?? "");
+        }
       } catch (error) {
         if (cancelled) return;
 
@@ -217,6 +220,9 @@ export default function CanvasPage() {
       });
 
       setLastSavedAt(new Date());
+
+      // 나갔다가 "그림일기 쓰기"로 다시 들어와도 이 방을 이어서 열 수 있게 기록
+      rememberDraft(numericRoomId, title.trim());
     } catch (error) {
       console.error("일기 임시 저장 실패:", error);
 
@@ -265,6 +271,9 @@ export default function CanvasPage() {
         categoryId: options.categoryId,
         tags: options.tags,
       });
+
+      // 발행된 방은 더 이상 이어 그릴 대상이 아님
+      forgetDraft(numericRoomId);
 
       // 4. 완료 → 발행된 일기 상세로 이동 (거기서 AI 채점도 받을 수 있음)
       const diaryId = result?.diaryId;
