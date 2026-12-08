@@ -8,6 +8,7 @@ import { useAuthStore } from "../features/auth/store/authStore";
 import AiScorePanel from "../features/diary/components/AiScorePanel";
 import DiaryEditDialog from "../features/diary/components/DiaryEditDialog";
 import ManuscriptText from "../features/diary/components/ManuscriptText";
+import MoodPanel from "../features/diary/components/MoodPanel";
 
 import {
   createComment,
@@ -421,6 +422,8 @@ export default function DiaryDetailPage() {
         </article>
 
         <AiScorePanel diaryId={id} canScore={isCollaborator} />
+
+        <MoodPanel diary={diary} showTrackerLink={isCollaborator} />
 
         {showEdit && diary && (
           <DiaryEditDialog

@@ -14,6 +14,7 @@ export interface DiaryDetail {
   visibility: Visibility;
   createdAt: string;
   tags: DiaryTag[];
+  canvasData?: string | null; // 원본 그림 base64 (그림 무드 분석용)
 }
 
 export interface DiaryComment {

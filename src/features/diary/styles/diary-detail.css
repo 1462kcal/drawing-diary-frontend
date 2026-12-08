@@ -438,3 +438,168 @@ button.dd-liker:hover {
     --cell: 30px;
   }
 }
+
+/* =========================================================
+   Mood (그림 무드 / 무드 트래커)
+   ========================================================= */
+.mood-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mood-panel-head small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.mood-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mood-score-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.mood-label {
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mood-index-name {
+  margin-left: auto;
+  margin-right: 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.mood-score-head strong,
+.mood-average strong {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mood-score-head strong small,
+.mood-average strong small {
+  margin-left: 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mood-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+}
+
+.mood-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  transition: width 0.6s ease;
+}
+
+.mood-palette {
+  display: flex;
+  gap: 8px;
+}
+
+.mood-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.mood-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mood-stats > div {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.mood-stats dt {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mood-stats dd {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mood-tracker-link {
+  align-self: flex-start;
+}
+
+/* 트래커 페이지 */
+.mood-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mood-average {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.mood-average > small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.mood-item-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mood-item-head small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.mood-item-title {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.mood-item-title:hover {
+  text-decoration: underline;
+}
+
+.mood-item-error {
+  color: var(--ink-3);
+  font-size: 14px;
+}

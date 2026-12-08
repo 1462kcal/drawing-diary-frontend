@@ -9,6 +9,7 @@ import RoomPage from "../pages/RoomPage";
 import DiaryDetailPage from "../pages/DiaryDetailPage";
 import NotificationsPage from "../pages/NotificationsPage";
 import SettingsPage from "../pages/SettingsPage";
+import MoodTrackerPage from "../pages/MoodTrackerPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
@@ -40,6 +41,9 @@ export default function Router() {
 
           {/* 알림 */}
           <Route path="/notifications" element={<NotificationsPage />} />
+
+          {/* 무드 트래커 */}
+          <Route path="/mood" element={<MoodTrackerPage />} />
 
           {/* 설정 */}
           <Route path="/settings" element={<SettingsPage />} />

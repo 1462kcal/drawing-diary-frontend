@@ -24,6 +24,7 @@ function normalizeDiary(raw: any): DiaryDetail {
     visibility: raw.visibility ?? "PUBLIC",
     createdAt: raw.createdAt ?? "",
     tags: Array.isArray(raw.tags) ? raw.tags : [],
+    canvasData: raw.canvasData ?? null,
   };
 }
 
