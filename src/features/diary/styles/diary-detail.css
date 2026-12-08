@@ -434,3 +434,78 @@
 
   cursor: default;
 }
+/* AI 점수 */
+
+.dd-score {
+  margin-top: 22px;
+}
+
+.dd-score-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 8px;
+}
+
+.dd-score-grid > div {
+  padding: 10px 6px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 4px;
+
+  border: 1px solid var(--line-light);
+
+  background: var(--cream);
+}
+
+.dd-score-grid small {
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 10px;
+}
+
+.dd-score-grid strong {
+  font-size: 18px;
+}
+
+.dd-score-total {
+  background: var(--pink-pale) !important;
+}
+
+.dd-score-feedback {
+  margin: 10px 0 0;
+
+  padding: 10px;
+
+  border: 1px dashed var(--line-light);
+
+  font-size: 13px;
+
+  line-height: 1.6;
+}
+
+.dd-score-actions {
+  margin-top: 10px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+.dd-score-actions small {
+  color: var(--text-light);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 10px;
+}

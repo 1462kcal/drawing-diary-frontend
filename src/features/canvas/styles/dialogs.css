@@ -1,0 +1,378 @@
+.pd-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 1000;
+
+  padding: 16px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  background: rgba(80, 72, 74, 0.35);
+}
+
+.pd-dialog {
+  width: min(460px, 100%);
+
+  max-height: 90vh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--border, #918286);
+
+  background: var(--cream, #fffdf9);
+
+  color: var(--text, #50484a);
+
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+.pd-dialog-wide {
+  width: min(620px, 100%);
+}
+
+.pd-header {
+  padding: 8px 12px;
+
+  border-bottom: 1px solid var(--border, #918286);
+
+  background: var(--pink-light, #f4ccd8);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+}
+
+.pd-body {
+  padding: 16px;
+
+  overflow-y: auto;
+}
+
+.pd-label {
+  margin: 14px 0 6px;
+
+  color: var(--pink-dark, #a66d80);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 11px;
+
+  letter-spacing: 0.08em;
+}
+
+.pd-label:first-child {
+  margin-top: 0;
+}
+
+.pd-radio-group {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.pd-radio {
+  padding: 8px 10px;
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 8px;
+
+  border: 1px solid var(--border-light, #d9cdd0);
+
+  cursor: pointer;
+}
+
+.pd-radio.selected {
+  border-color: var(--pink-dark, #a66d80);
+
+  background: var(--pink-pale, #fff4f7);
+}
+
+.pd-radio span {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+.pd-radio strong {
+  font-size: 13px;
+}
+
+.pd-radio small {
+  color: var(--text-light, #8d8084);
+
+  font-size: 11px;
+}
+
+.pd-select,
+.pd-textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 8px 10px;
+
+  border: 1px solid var(--border-light, #d9cdd0);
+
+  background: #fff;
+
+  color: inherit;
+
+  font-family: inherit;
+
+  font-size: 13px;
+}
+
+.pd-textarea {
+  min-height: 80px;
+
+  margin-bottom: 8px;
+
+  resize: vertical;
+}
+
+.pd-tag-box {
+  padding: 6px;
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 6px;
+
+  border: 1px solid var(--border-light, #d9cdd0);
+
+  background: #fff;
+}
+
+.pd-tag-box input {
+  flex: 1;
+
+  min-width: 120px;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  color: inherit;
+
+  font-family: inherit;
+
+  font-size: 13px;
+}
+
+.pd-tag {
+  padding: 2px 4px 2px 8px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 4px;
+
+  border: 1px solid var(--border-light, #d9cdd0);
+
+  background: var(--pink-pale, #fff4f7);
+
+  color: var(--pink-dark, #a66d80);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 11px;
+}
+
+.pd-tag button {
+  border: none;
+
+  background: transparent;
+
+  color: inherit;
+
+  cursor: pointer;
+}
+
+.pd-footer {
+  padding: 10px 16px;
+
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 8px;
+
+  border-top: 1px dashed var(--border-light, #d9cdd0);
+}
+
+.pd-button {
+  padding: 6px 14px;
+
+  border: 1px solid var(--border, #918286);
+
+  background: var(--cream, #fffdf9);
+
+  color: inherit;
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.pd-button.primary {
+  background: var(--pink-light, #f4ccd8);
+}
+
+.pd-button:disabled {
+  opacity: 0.5;
+
+  cursor: default;
+}
+
+.pd-link {
+  border: none;
+
+  background: transparent;
+
+  color: var(--pink-dark, #a66d80);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.pd-hint {
+  margin-top: 8px;
+
+  color: var(--text-light, #8d8084);
+
+  font-family: "Courier New", monospace;
+
+  font-size: 11px;
+}
+
+.pd-error {
+  margin-top: 12px;
+
+  color: #b45454;
+
+  font-family: "Courier New", monospace;
+
+  font-size: 12px;
+}
+
+/* AI 가이드 */
+
+.pd-guide-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 8px;
+}
+
+.pd-guide-card {
+  padding: 6px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 6px;
+
+  border: 1px solid var(--border-light, #d9cdd0);
+
+  background: #fff;
+
+  color: inherit;
+
+  cursor: pointer;
+}
+
+.pd-guide-card:hover:not(:disabled) {
+  border-color: var(--pink-dark, #a66d80);
+}
+
+.pd-guide-card:disabled {
+  opacity: 0.6;
+
+  cursor: default;
+}
+
+.pd-guide-card img {
+  width: 100%;
+
+  aspect-ratio: 1 / 1;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+.pd-guide-card small {
+  font-family: "Courier New", monospace;
+
+  font-size: 10px;
+}
+
+.pd-guide-fail {
+  width: 100%;
+
+  aspect-ratio: 1 / 1;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  color: #b45454;
+
+  font-size: 11px;
+}
+
+.pd-guide-controls {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 14px;
+
+  font-size: 12px;
+}
+
+.pd-guide-controls label {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+}

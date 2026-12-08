@@ -4,12 +4,27 @@ import { useNavigate, useParams } from "react-router-dom";
 import type Konva from "konva";
 
 import { CanvasStage, Toolbar, Sidebar, DiaryEditor } from "../features/canvas";
+import PublishDialog from "../features/canvas/components/PublishDialog";
+import GuideDialog from "../features/canvas/components/GuideDialog";
+import { GUIDE_LAYER_NAME } from "../features/canvas/components/CanvasStage";
+
 import { getRoomCanvas, saveRoomCanvas, submitRoom } from "../api/room";
 import { uploadImage } from "../api/image";
 
 import { useCanvasStore } from "../features/canvas/store/canvasStore";
+import { useGuideStore } from "../features/canvas/store/guideStore";
+
+import type { PublishOptions } from "../features/canvas/components/PublishDialog";
 
 import "../features/canvas/styles/canvas.css";
+import "../features/canvas/styles/dialogs.css";
+
+function formatTime(date: Date) {
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+
+  return `${hours}:${minutes}`;
+}
 
 export default function CanvasPage() {
   const { roomId } = useParams<{ roomId: string }>();
@@ -24,6 +39,13 @@ export default function CanvasPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+
+  const [showPublish, setShowPublish] = useState(false);
+  const [publishError, setPublishError] = useState("");
+
+  const [showGuide, setShowGuide] = useState(false);
+
   // Zustand Canvas Store
   const setCanvasImageData = useCanvasStore(
     (state) => state.setCanvasImageData,
@@ -36,6 +58,16 @@ export default function CanvasPage() {
   // ========================================
 
   const numericRoomId = Number(roomId);
+
+  // ========================================
+  // 페이지를 떠날 때 AI 가이드 정리
+  // ========================================
+
+  useEffect(() => {
+    return () => {
+      useGuideStore.getState().clearGuide();
+    };
+  }, []);
 
   // ========================================
   // 기존 작업 내용 불러오기
@@ -77,8 +109,6 @@ export default function CanvasPage() {
 
         // 기존 Canvas 이미지 복원
         setCanvasImageData(data.canvasData);
-
-        console.log("기존 Canvas 데이터:", data.canvasData);
       } catch (error) {
         if (cancelled) return;
 
@@ -110,9 +140,25 @@ export default function CanvasPage() {
       throw new Error("Canvas를 찾을 수 없습니다.");
     }
 
-    const dataUrl = stage.toDataURL({
-      pixelRatio: 1,
-    });
+    // AI 가이드는 밑그림일 뿐이므로 내보내기 동안만 숨김
+    const guideLayer = stage.findOne(`.${GUIDE_LAYER_NAME}`);
+    const guideWasVisible = guideLayer?.isVisible() ?? false;
+
+    if (guideLayer && guideWasVisible) {
+      guideLayer.hide();
+    }
+
+    let dataUrl: string;
+
+    try {
+      dataUrl = stage.toDataURL({
+        pixelRatio: 1,
+      });
+    } finally {
+      if (guideLayer && guideWasVisible) {
+        guideLayer.show();
+      }
+    }
 
     if (!dataUrl) {
       throw new Error("Canvas 데이터를 생성하지 못했습니다.");
@@ -129,24 +175,34 @@ export default function CanvasPage() {
   };
 
   // ========================================
-  // 임시 저장
+  // 입력 검증
   // ========================================
 
-  const handleSave = async () => {
+  const validate = () => {
     if (!title.trim()) {
       alert("제목을 입력해주세요.");
-      return;
+      return false;
     }
 
     if (!content.trim()) {
       alert("내용을 입력해주세요.");
-      return;
+      return false;
     }
 
     if (!roomId || Number.isNaN(numericRoomId)) {
       alert("잘못된 Room입니다.");
-      return;
+      return false;
     }
+
+    return true;
+  };
+
+  // ========================================
+  // 임시 저장
+  // ========================================
+
+  const handleSave = async () => {
+    if (!validate()) return;
 
     try {
       setIsSaving(true);
@@ -159,7 +215,7 @@ export default function CanvasPage() {
         content: content.trim(),
       });
 
-      alert("임시 저장되었습니다.");
+      setLastSavedAt(new Date());
     } catch (error) {
       console.error("일기 임시 저장 실패:", error);
 
@@ -170,51 +226,33 @@ export default function CanvasPage() {
   };
 
   // ========================================
-  // Diary 발행
+  // 발행 (1) 발행 설정 모달 열기
   // ========================================
 
-  const handleSubmit = async () => {
-    if (!title.trim()) {
-      alert("제목을 입력해주세요.");
-      return;
-    }
+  const handleOpenPublish = () => {
+    if (!validate()) return;
 
-    if (!content.trim()) {
-      alert("내용을 입력해주세요.");
-      return;
-    }
+    setPublishError("");
+    setShowPublish(true);
+  };
 
-    if (!roomId || Number.isNaN(numericRoomId)) {
-      alert("잘못된 Room입니다.");
-      return;
-    }
+  // ========================================
+  // 발행 (2) 실제 발행
+  // ========================================
 
+  const handlePublish = async (options: PublishOptions) => {
     try {
       setIsSubmitting(true);
+      setPublishError("");
 
-      // ========================================
       // 1. Canvas → Base64
-      // ========================================
-
       const canvasData = getCanvasData();
 
-      console.log("Canvas Base64 생성 완료");
-
-      // ========================================
       // 2. 이미지 서버 업로드
-      // ========================================
-
-      console.log("이미지 업로드 시작");
-
       const { url: imageUrl } = await uploadImage(canvasData);
 
-      console.log("업로드된 이미지 URL:", imageUrl);
-
-      // ========================================
       // 3. Room Submit
-      // ========================================
-
-      await submitRoom(numericRoomId, {
+      const result = await submitRoom(numericRoomId, {
         canvasData,
         title: title.trim(),
         content: content.trim(),
@@ -222,21 +260,19 @@ export default function CanvasPage() {
         // Base64가 아니라 서버에서 받은 URL
         finalImg: imageUrl,
 
-        visibility: "PUBLIC",
-        categoryId: null,
+        visibility: options.visibility,
+        categoryId: options.categoryId,
+        tags: options.tags,
       });
 
-      // ========================================
-      // 4. 완료
-      // ========================================
+      // 4. 완료 → 발행된 일기 상세로 이동 (거기서 AI 채점도 받을 수 있음)
+      const diaryId = result?.diaryId;
 
-      alert("그림일기가 발행되었습니다!");
-
-      navigate("/");
+      navigate(diaryId ? `/diary/${diaryId}` : "/", { replace: true });
     } catch (error) {
       console.error("그림일기 발행 실패:", error);
 
-      alert(
+      setPublishError(
         error instanceof Error
           ? error.message
           : "그림일기 발행에 실패했습니다.",
@@ -264,6 +300,9 @@ export default function CanvasPage() {
   // Render
   // ========================================
 
+  const isBusy = isSaving || isSubmitting;
+  const isEmpty = !title.trim() || !content.trim();
+
   return (
     <main className="canvas-page">
       <div className="canvas-shell">
@@ -279,10 +318,17 @@ export default function CanvasPage() {
             <button
               type="button"
               className="canvas-header-save-button"
+              onClick={() => setShowGuide(true)}
+              disabled={isBusy}
+            >
+              AI 가이드
+            </button>
+
+            <button
+              type="button"
+              className="canvas-header-save-button"
               onClick={handleSave}
-              disabled={
-                isSaving || isSubmitting || !title.trim() || !content.trim()
-              }
+              disabled={isBusy || isEmpty}
             >
               {isSaving ? "저장 중..." : "임시 저장"}
             </button>
@@ -290,10 +336,8 @@ export default function CanvasPage() {
             <button
               type="button"
               className="canvas-header-submit-button"
-              onClick={handleSubmit}
-              disabled={
-                isSaving || isSubmitting || !title.trim() || !content.trim()
-              }
+              onClick={handleOpenPublish}
+              disabled={isBusy || isEmpty}
             >
               {isSubmitting ? "발행 중..." : "발행"}
             </button>
@@ -312,11 +356,7 @@ export default function CanvasPage() {
             <div className="canvas-diary-book">
               {/* Drawing Page */}
               <section className="canvas-diary-page canvas-diary-page-left">
-                <div className="canvas-page-heading">
-                  {/* <span className="canvas-page-label">DRAWING</span> */}
-
-                  {/* <span className="canvas-page-hint"></span> */}
-                </div>
+                <div className="canvas-page-heading"></div>
 
                 <div className="canvas-drawing-area">
                   <CanvasStage ref={stageRef} />
@@ -331,11 +371,7 @@ export default function CanvasPage() {
 
               {/* Diary Page */}
               <section className="canvas-diary-page canvas-diary-page-right">
-                <div className="canvas-page-heading">
-                  {/* <span className="canvas-page-label">DIARY</span> */}
-
-                  {/* <span className="canvas-page-hint"></span> */}
-                </div>
+                <div className="canvas-page-heading"></div>
 
                 <DiaryEditor
                   title={title}
@@ -343,13 +379,17 @@ export default function CanvasPage() {
                   onTitleChange={setTitle}
                   onContentChange={setContent}
                   onSave={handleSave}
-                  onSubmit={handleSubmit}
+                  onSubmit={handleOpenPublish}
                   isSaving={isSaving}
                   isSubmitting={isSubmitting}
                 />
 
                 <div className="canvas-page-footer">
-                  <span className="canvas-save-status">● saved</span>
+                  <span className="canvas-save-status">
+                    {lastSavedAt
+                      ? `● 임시 저장 ${formatTime(lastSavedAt)}`
+                      : "○ 아직 저장 안 됨"}
+                  </span>
 
                   <span>02</span>
                 </div>
@@ -363,6 +403,23 @@ export default function CanvasPage() {
           </aside>
         </div>
       </div>
+
+      {showPublish && (
+        <PublishDialog
+          submitting={isSubmitting}
+          error={publishError}
+          onCancel={() => setShowPublish(false)}
+          onConfirm={handlePublish}
+        />
+      )}
+
+      {showGuide && (
+        <GuideDialog
+          roomId={numericRoomId}
+          initialText={content}
+          onClose={() => setShowGuide(false)}
+        />
+      )}
     </main>
   );
 }

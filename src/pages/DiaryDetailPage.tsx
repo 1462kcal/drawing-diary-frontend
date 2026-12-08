@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { ApiError } from "../api/client";
 import { useAuthStore } from "../features/auth/store/authStore";
+import AiScorePanel from "../features/diary/components/AiScorePanel";
 
 import {
   createComment,
@@ -339,6 +340,8 @@ export default function DiaryDetailPage() {
             </div>
           )}
         </article>
+
+        <AiScorePanel diaryId={id} canScore={isCollaborator} />
 
         <section className="dd-comments">
           <div className="dd-section-label">COMMENTS · {comments.length}</div>
