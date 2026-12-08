@@ -5,6 +5,7 @@ import type {
   DiaryDetail,
   LikeResult,
   LikeUser,
+  Visibility,
 } from "../types/diary";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -58,6 +59,23 @@ export async function getDiary(diaryId: number): Promise<DiaryDetail> {
   const data = await apiFetch(`/api/diaries/${diaryId}`);
 
   return normalizeDiary(data);
+}
+
+export interface UpdateDiaryPayload {
+  title?: string;
+  textContent?: string; // 주의: content가 아니라 textContent
+  visibility?: Visibility;
+  tags?: string[]; // 전체 교체. 생략=유지, []=전부 삭제
+}
+
+export async function updateDiary(
+  diaryId: number,
+  patch: UpdateDiaryPayload,
+): Promise<void> {
+  await apiFetch(`/api/diaries/${diaryId}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
 }
 
 export async function deleteDiary(diaryId: number): Promise<void> {

@@ -25,7 +25,8 @@ export default function FeedCard({ item }: FeedCardProps) {
 
   const { author } = item;
 
-  const goToDiary = () => navigate(`/diary/${item.id}`);
+  const goToDiary = () =>
+    navigate(`/diary/${item.id}`, { state: { author: item.author } });
 
   const goToAuthor = () => {
     if (author.userId > 0) navigate(`/users/${author.userId}`);

@@ -51,7 +51,11 @@ export default function PopularDiary() {
           <article
             key={diary.id}
             className="popular-card"
-            onClick={() => navigate(`/diary/${diary.id}`)}
+            onClick={() =>
+              navigate(`/diary/${diary.id}`, {
+                state: { author: diary.author },
+              })
+            }
           >
             <div className="popular-card-image">
               {diary.imageUrl ? (

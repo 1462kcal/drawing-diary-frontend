@@ -103,7 +103,17 @@ export default function RankingPreview() {
           <li
             key={item.diaryId}
             className={`ranking-item ${item.rank <= 3 ? "top-ranking" : ""}`}
-            onClick={() => navigate(`/diary/${item.diaryId}`)}
+            onClick={() =>
+              navigate(`/diary/${item.diaryId}`, {
+                state: {
+                  author: {
+                    userId: item.authorId,
+                    nickname: item.authorNickname,
+                    profileImageUrl: null,
+                  },
+                },
+              })
+            }
           >
             <span className="ranking-number">{item.rank}</span>
 

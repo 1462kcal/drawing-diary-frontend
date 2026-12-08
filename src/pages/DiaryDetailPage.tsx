@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Heart } from "lucide-react";
 
 import { ApiError } from "../api/client";
 import { useAuthStore } from "../features/auth/store/authStore";
 import AiScorePanel from "../features/diary/components/AiScorePanel";
+import DiaryEditDialog from "../features/diary/components/DiaryEditDialog";
 
 import {
   createComment,
@@ -18,7 +19,9 @@ import {
   likeDiary,
   unlikeDiary,
   updateComment,
+  updateDiary,
 } from "../features/diary/services/diaryDetailService";
+import type { UpdateDiaryPayload } from "../features/diary/services/diaryDetailService";
 
 import {
   formatDate,
@@ -47,6 +50,16 @@ function toMessage(error: unknown) {
 
 export default function DiaryDetailPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const author = (
+    location.state as {
+      author?: {
+        userId: number;
+        nickname: string;
+        profileImageUrl: string | null;
+      };
+    } | null
+  )?.author;
 
   const { diaryId } = useParams();
   const id = Number(diaryId);
@@ -58,6 +71,9 @@ export default function DiaryDetailPage() {
   const [likes, setLikes] = useState<LikeUser[]>([]);
   const [comments, setComments] = useState<DiaryComment[]>([]);
   const [isCollaborator, setIsCollaborator] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editError, setEditError] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -211,6 +227,28 @@ export default function DiaryDetailPage() {
   };
 
   // ========================================
+  // 일기 수정 (협업자만)
+  // ========================================
+
+  const handleUpdateDiary = async (patch: UpdateDiaryPayload) => {
+    setEditing(true);
+    setEditError("");
+
+    try {
+      await updateDiary(id, patch);
+
+      // PATCH 응답엔 태그 id가 없어서 상세를 다시 불러와 화면을 갱신
+      const fresh = await getDiary(id);
+      setDiary(fresh);
+      setShowEdit(false);
+    } catch (e) {
+      setEditError(toMessage(e));
+    } finally {
+      setEditing(false);
+    }
+  };
+
+  // ========================================
   // 일기 삭제 (협업자만)
   // ========================================
 
@@ -266,6 +304,23 @@ export default function DiaryDetailPage() {
     return (
       <>
         <article className="dd-paper">
+          {author && author.userId > 0 && (
+            <button
+              type="button"
+              className="dd-author"
+              onClick={() => navigate(`/users/${author.userId}`)}
+            >
+              <span className="avatar" aria-hidden="true">
+                {author.profileImageUrl ? (
+                  <img src={author.profileImageUrl} alt="" />
+                ) : (
+                  author.nickname.slice(0, 1)
+                )}
+              </span>
+              <strong>@{author.nickname}</strong>
+            </button>
+          )}
+
           <div className="dd-meta">
             <span>{formatDate(diary.createdAt)}</span>
             {diary.categoryName && (
@@ -322,13 +377,25 @@ export default function DiaryDetailPage() {
             </div>
 
             {isCollaborator && (
-              <button
-                type="button"
-                className="dd-link dd-danger"
-                onClick={handleDeleteDiary}
-              >
-                일기 삭제
-              </button>
+              <div className="dd-owner-actions">
+                <button
+                  type="button"
+                  className="dd-link"
+                  onClick={() => {
+                    setEditError("");
+                    setShowEdit(true);
+                  }}
+                >
+                  수정
+                </button>
+                <button
+                  type="button"
+                  className="dd-link dd-danger"
+                  onClick={handleDeleteDiary}
+                >
+                  일기 삭제
+                </button>
+              </div>
             )}
           </div>
 
@@ -338,9 +405,14 @@ export default function DiaryDetailPage() {
                 <span>아직 좋아요가 없어요.</span>
               ) : (
                 likes.map((user) => (
-                  <span key={user.userId} className="dd-liker">
+                  <button
+                    key={user.userId}
+                    type="button"
+                    className="dd-liker"
+                    onClick={() => navigate(`/users/${user.userId}`)}
+                  >
                     @{user.nickname}
-                  </span>
+                  </button>
                 ))
               )}
             </div>
@@ -348,6 +420,16 @@ export default function DiaryDetailPage() {
         </article>
 
         <AiScorePanel diaryId={id} canScore={isCollaborator} />
+
+        {showEdit && diary && (
+          <DiaryEditDialog
+            diary={diary}
+            submitting={editing}
+            error={editError}
+            onCancel={() => setShowEdit(false)}
+            onSave={handleUpdateDiary}
+          />
+        )}
 
         <section className="dd-comments">
           <div className="dd-section-label">댓글 {comments.length}</div>
@@ -363,7 +445,13 @@ export default function DiaryDetailPage() {
                 return (
                   <li key={comment.id} className="dd-comment">
                     <div className="dd-comment-head">
-                      <strong>@{comment.nickname}</strong>
+                      <button
+                        type="button"
+                        className="dd-user-link"
+                        onClick={() => navigate(`/users/${comment.userId}`)}
+                      >
+                        @{comment.nickname}
+                      </button>
 
                       <span>{formatDateTime(comment.createdAt)}</span>
                     </div>
