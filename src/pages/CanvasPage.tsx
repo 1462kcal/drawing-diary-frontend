@@ -1,4 +1,4 @@
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { FolderOpen, ArrowLeft, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -14,6 +14,8 @@ import {
   forgetDraft,
   rememberDraft,
 } from "../features/canvas/utils/draftRooms";
+import DraftListDialog from "../features/canvas/components/DraftListDialog";
+import DiaryPromptCard from "../features/canvas/components/DiaryPromptCard";
 import { uploadImage } from "../api/image";
 
 import { useCanvasStore } from "../features/canvas/store/canvasStore";
@@ -50,6 +52,7 @@ export default function CanvasPage() {
   const [publishError, setPublishError] = useState("");
 
   const [showGuide, setShowGuide] = useState(false);
+  const [showDrafts, setShowDrafts] = useState(false);
 
   // Zustand Canvas Store
   const setCanvasImageData = useCanvasStore(
@@ -361,6 +364,17 @@ export default function CanvasPage() {
 
             <button
               type="button"
+              className="canvas-header-save-button canvas-load-button"
+              onClick={() => setShowDrafts(true)}
+              disabled={isBusy}
+              aria-label="임시저장 불러오기"
+            >
+              <FolderOpen size={16} aria-hidden="true" />
+              <span>불러오기</span>
+            </button>
+
+            <button
+              type="button"
               className="canvas-header-submit-button"
               onClick={handleOpenPublish}
               disabled={isBusy || isEmpty}
@@ -397,6 +411,24 @@ export default function CanvasPage() {
                   isSaving={isSaving}
                   isSubmitting={isSubmitting}
                 />
+
+                <DiaryPromptCard
+                  getImage={() => {
+                    try {
+                      return `data:image/png;base64,${getCanvasData()}`;
+                    } catch {
+                      return null;
+                    }
+                  }}
+                  onInsert={(starter) =>
+                    setContent((prev) =>
+                      prev.trim()
+                        ? `${prev.replace(/\s+$/, "")}\n${starter}`
+                        : starter,
+                    )
+                  }
+                  disabled={isSaving || isSubmitting}
+                />
               </section>
             </div>
           </section>
@@ -407,6 +439,18 @@ export default function CanvasPage() {
           </aside>
         </div>
       </div>
+
+      {showDrafts && (
+        <DraftListDialog
+          currentRoomId={numericRoomId}
+          onClose={() => setShowDrafts(false)}
+          onSelect={(id) => {
+            setShowDrafts(false);
+            setLastSavedAt(null);
+            navigate(`/canvas/${id}`);
+          }}
+        />
+      )}
 
       {showPublish && (
         <PublishDialog
