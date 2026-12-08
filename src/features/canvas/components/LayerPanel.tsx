@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import LayerItem from "./LayerItem";
 
 import { useCanvasStore } from "../store/canvasStore";
@@ -63,12 +64,8 @@ export default function LayerPanel() {
 
       {/* 레이어 추가 */}
       <button className="canvas-action-button" onClick={addLayer}>
-        + 레이어 추가
-      </button>
-
-      {/* AI 가이드 */}
-      <button className="canvas-action-button canvas-ai-button">
-        ♡ AI 가이드 추가
+        <Plus size={16} aria-hidden="true" />
+        레이어 추가
       </button>
     </div>
   );

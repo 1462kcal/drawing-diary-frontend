@@ -1,7 +1,7 @@
 // TODO: 레이어 전체를 하나의 결과물로 합성한 뒤 opacity를 적용하도록 개선 필요.
 // 현재는 Stroke 단위 합성으로 인해 겹친 부분의 농도가 달라짐
 
-import { forwardRef, useEffect, useMemo, useState } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import Konva from "konva";
 import { Stage, Layer, Line, Image as KonvaImage } from "react-konva";
 
@@ -17,6 +17,27 @@ export const GUIDE_LAYER_NAME = "guide-layer";
 
 const CanvasStage = forwardRef<Konva.Stage, {}>((_, ref) => {
   const { layers, startDrawing, draw, endDrawing } = useCanvas();
+
+  // 캔버스는 1000x700 고정 해상도로 그리고, 화면 폭에 맞춰 CSS로 축소해서 보여줌
+  // (transform scale은 Konva가 포인터 좌표를 자동 보정해줌)
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [viewScale, setViewScale] = useState(1);
+
+  useEffect(() => {
+    const element = wrapperRef.current;
+
+    if (!element) return;
+
+    const update = () => setViewScale(element.clientWidth / CANVAS_WIDTH);
+
+    update();
+
+    const observer = new ResizeObserver(update);
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
 
   // 저장된 Canvas 이미지 데이터
   const canvasImageData = useCanvasStore((state) => state.canvasImageData);
@@ -115,7 +136,11 @@ const CanvasStage = forwardRef<Konva.Stage, {}>((_, ref) => {
   }, [guideImage]);
 
   return (
-    <div className="canvas-stage-wrapper">
+    <div className="canvas-stage-wrapper" ref={wrapperRef}>
+      <div
+        className="canvas-stage-scaler"
+        style={{ transform: `scale(${viewScale})` }}
+      >
       <Stage
         ref={ref}
         width={CANVAS_WIDTH}
@@ -214,6 +239,7 @@ const CanvasStage = forwardRef<Konva.Stage, {}>((_, ref) => {
           </Layer>
         ))}
       </Stage>
+      </div>
     </div>
   );
 });

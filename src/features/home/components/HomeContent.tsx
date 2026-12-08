@@ -13,19 +13,16 @@ interface HomeContentProps {
 
 const tabInfo = {
   feed: {
-    label: "COMMUNITY",
-    title: "Feed",
-    description: "오늘 내 친구들은...",
+    title: "피드",
+    description: "팔로우한 친구들의 오늘",
   },
   popular: {
-    label: "EXPLORE",
-    title: "explore diaries",
+    title: "인기 일기",
     description: "새로 올라온 공개 그림일기",
   },
   ranking: {
-    label: "RANKING",
-    title: "ranking",
-    description: "AI 점수와 좋아요로 매긴 인기 그림일기",
+    title: "랭킹",
+    description: "AI 점수와 좋아요로 매긴 순위",
   },
 };
 
@@ -35,23 +32,11 @@ export default function HomeContent({ user, activeTab }: HomeContentProps) {
   const info = tabInfo[activeTab];
 
   return (
-    <section className="home-content">
+    <section className={`home-content home-content-${activeTab}`}>
       <header className="home-content-header">
-        <div>
-          <div className="home-section-label">{info.label}</div>
-
-          <h1>{info.title}</h1>
-
-          <p>{info.description}</p>
-        </div>
-
-        <div className="community-status">
-          <span className="status-dot" />
-          ONLINE
-        </div>
+        <h1>{info.title}</h1>
+        <p>{info.description}</p>
       </header>
-
-      <div className="home-tab-display"></div>
 
       <div className="home-content-scroll">
         {activeTab === "feed" && (

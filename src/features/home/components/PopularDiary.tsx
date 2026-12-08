@@ -26,10 +26,10 @@ export default function PopularDiary() {
     return (
       <section className="popular-section">
         <div className="feed-state">
-          <p>! {error}</p>
+          <p>{error}</p>
 
           <button type="button" className="text-button" onClick={reload}>
-            다시 시도 →
+            다시 시도
           </button>
         </div>
       </section>
@@ -47,51 +47,48 @@ export default function PopularDiary() {
   return (
     <section className="popular-section">
       <div className="popular-grid">
-        {items.map((diary, index) => (
+        {items.map((diary) => (
           <article
             key={diary.id}
             className="popular-card"
             onClick={() => navigate(`/diary/${diary.id}`)}
-            style={{ cursor: "pointer" }}
           >
-            <div className="popular-card-number">
-              {String(index + 1).padStart(2, "0")}
-            </div>
-
             <div className="popular-card-image">
               {diary.imageUrl ? (
-                <img src={diary.imageUrl} alt={diary.title} />
+                <img src={diary.imageUrl} alt={diary.title} loading="lazy" />
               ) : (
-                <span>♡</span>
+                <span>그림 없음</span>
               )}
             </div>
 
-            <div className="popular-card-author">@{diary.author.nickname}</div>
+            <div className="popular-card-body">
+              <h3>{diary.title}</h3>
 
-            <h3>{diary.title}</h3>
+              <p>{diary.content}</p>
 
-            <p>{diary.content}</p>
+              <div className="popular-card-footer">
+                <span className="popular-card-author">
+                  {diary.author.nickname}
+                </span>
 
-            <div className="popular-card-footer">
-              <span>{diary.categoryName ? `# ${diary.categoryName}` : ""}</span>
-
-              <span>read →</span>
+                {diary.categoryName && <span>#{diary.categoryName}</span>}
+              </div>
             </div>
           </article>
         ))}
       </div>
 
-      {error && <p className="feed-state">! {error}</p>}
+      {error && <p className="feed-state">{error}</p>}
 
       {hasMore && (
         <div className="feed-more">
           <button
             type="button"
-            className="text-button"
+            className="btn"
             onClick={loadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? "불러오는 중..." : "더 보기 ↓"}
+            {loadingMore ? "불러오는 중..." : "더 보기"}
           </button>
         </div>
       )}

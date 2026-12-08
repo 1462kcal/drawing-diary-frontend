@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { logout } from "../../features/auth/services/authService";
@@ -11,6 +12,8 @@ export default function LogoutButton() {
   const clearAuth = useAuthStore((state) => state.logout);
 
   const handleLogout = async () => {
+    if (!window.confirm("로그아웃 하시겠어요?")) return;
+
     try {
       // refreshToken이 있을 때만 로그아웃 API 호출
       if (refreshToken) {
@@ -22,7 +25,6 @@ export default function LogoutButton() {
       // 서버 요청 성공 여부와 관계없이 클라이언트 로그인 상태 초기화
       clearAuth();
 
-      // 홈으로 이동
       navigate("/");
     }
   };
@@ -31,16 +33,11 @@ export default function LogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      style={{
-        width: "100%",
-        padding: "8px 12px",
-        border: "1px solid #ddd",
-        borderRadius: 6,
-        background: "#fff",
-        cursor: "pointer",
-      }}
+      className="icon-btn"
+      aria-label="로그아웃"
+      title="로그아웃"
     >
-      로그아웃
+      <LogOut size={18} aria-hidden="true" />
     </button>
   );
 }

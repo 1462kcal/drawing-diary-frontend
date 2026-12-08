@@ -1,17 +1,23 @@
+import { ImageOff } from "lucide-react";
 import type { Diary } from "../types/profile";
 
 interface DiaryPageProps {
   diary: Diary | null;
 }
 
+const VISIBILITY_LABEL = {
+  PUBLIC: "전체 공개",
+  FOLLOWERS_ONLY: "팔로워 공개",
+  PRIVATE: "나만 보기",
+} as const;
+
 export default function DiaryPage({ diary }: DiaryPageProps) {
   if (!diary) {
     return (
       <article className="diary-page diary-page-empty">
         <div className="diary-empty-content">
-          <span className="diary-empty-icon">♡</span>
-
-          <p>아직 작성된 일기가 없습니다.</p>
+          <strong>아직 작성된 일기가 없어요</strong>
+          <p>첫 그림일기를 남기면 여기에 나타나요.</p>
         </div>
       </article>
     );
@@ -25,33 +31,33 @@ export default function DiaryPage({ diary }: DiaryPageProps) {
 
   return (
     <article className="diary-page">
-      {/* 날짜 */}
-      <div className="diary-date">{formattedDate}</div>
+      <div className="diary-meta">
+        <span className="diary-date">{formattedDate}</span>
 
-      {/* 제목 */}
+        {diary.categoryName && (
+          <span className="diary-category">#{diary.categoryName}</span>
+        )}
+
+        {diary.visibility && (
+          <span className="diary-visibility">
+            {VISIBILITY_LABEL[diary.visibility]}
+          </span>
+        )}
+      </div>
+
       <h1 className="diary-title">{diary.title}</h1>
 
-      {/* 카테고리 */}
-      {diary.categoryName && (
-        <div className="diary-category">#{diary.categoryName}</div>
-      )}
-
-      {/* 그림 */}
-      {diary.imageUrl && (
+      {diary.imageUrl ? (
         <div className="diary-image-wrapper">
           <img src={diary.imageUrl} alt={diary.title} className="diary-image" />
         </div>
-      )}
-
-      {/* 그림이 없을 때 */}
-      {!diary.imageUrl && (
+      ) : (
         <div className="diary-image-placeholder">
-          <span>♡</span>
-          <small>today's drawing</small>
+          <ImageOff size={22} aria-hidden="true" />
+          <small>그림이 없는 일기예요</small>
         </div>
       )}
 
-      {/* 본문 */}
       <div className="diary-content">
         {diary.content ? (
           <p>{diary.content}</p>
@@ -59,17 +65,6 @@ export default function DiaryPage({ diary }: DiaryPageProps) {
           <p className="diary-content-empty">아직 작성된 내용이 없습니다.</p>
         )}
       </div>
-
-      {/* 공개 상태 */}
-      {diary.visibility && (
-        <div className="diary-visibility">
-          {diary.visibility === "PUBLIC"
-            ? "PUBLIC"
-            : diary.visibility === "PRIVATE"
-              ? "PRIVATE"
-              : "FOLLOWERS ONLY"}
-        </div>
-      )}
     </article>
   );
 }

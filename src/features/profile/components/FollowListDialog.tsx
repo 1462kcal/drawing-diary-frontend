@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getFollowers, getFollowings } from "../services/profileService";
@@ -58,13 +59,13 @@ export default function FollowListDialog({
     >
       <div className="pd-dialog">
         <header className="pd-header">
-          <span>{mode === "followers" ? "FOLLOWERS" : "FOLLOWING"}</span>
+          <span>{mode === "followers" ? "팔로워" : "팔로잉"}</span>
         </header>
 
         <div className="pd-body">
           {loading && <p className="pd-hint">불러오는 중...</p>}
 
-          {error && <p className="pd-error">! {error}</p>}
+          {error && <p className="pd-error">{error}</p>}
 
           {!loading && !error && users.length === 0 && (
             <p className="pd-hint">
@@ -86,7 +87,7 @@ export default function FollowListDialog({
                     {user.profileImageUrl ? (
                       <img src={user.profileImageUrl} alt="" />
                     ) : (
-                      "♡"
+                      <UserRound size={16} aria-hidden="true" />
                     )}
                   </span>
 

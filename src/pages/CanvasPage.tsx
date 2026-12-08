@@ -1,3 +1,4 @@
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -309,9 +310,24 @@ export default function CanvasPage() {
         {/* Header */}
         <header className="canvas-header">
           <div className="canvas-title">
-            <div className="canvas-title-icon">✎</div>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => navigate(-1)}
+              aria-label="나가기"
+            >
+              <ArrowLeft size={22} aria-hidden="true" />
+            </button>
 
-            <span>그림일기 작성</span>
+            <div className="canvas-title-text">
+              <span>그림일기 작성</span>
+
+              <small className="canvas-save-status">
+                {lastSavedAt
+                  ? `${formatTime(lastSavedAt)}에 임시 저장됨`
+                  : "아직 저장하지 않았어요"}
+              </small>
+            </div>
           </div>
 
           <div className="canvas-header-actions">
@@ -321,7 +337,8 @@ export default function CanvasPage() {
               onClick={() => setShowGuide(true)}
               disabled={isBusy}
             >
-              AI 가이드
+              <Sparkles size={16} aria-hidden="true" />
+              <span>AI 가이드</span>
             </button>
 
             <button
@@ -346,33 +363,21 @@ export default function CanvasPage() {
 
         {/* Body */}
         <div className="canvas-body">
-          {/* Left Sidebar */}
+          {/* 색상 · 레이어 */}
           <aside className="canvas-sidebar">
             <Sidebar />
           </aside>
 
-          {/* Workspace */}
+          {/* 그림 + 일기 */}
           <section className="canvas-workspace">
             <div className="canvas-diary-book">
-              {/* Drawing Page */}
               <section className="canvas-diary-page canvas-diary-page-left">
-                <div className="canvas-page-heading"></div>
-
                 <div className="canvas-drawing-area">
                   <CanvasStage ref={stageRef} />
                 </div>
-
-                <div className="canvas-page-footer">
-                  <span></span>
-
-                  <span>01</span>
-                </div>
               </section>
 
-              {/* Diary Page */}
               <section className="canvas-diary-page canvas-diary-page-right">
-                <div className="canvas-page-heading"></div>
-
                 <DiaryEditor
                   title={title}
                   content={content}
@@ -383,21 +388,11 @@ export default function CanvasPage() {
                   isSaving={isSaving}
                   isSubmitting={isSubmitting}
                 />
-
-                <div className="canvas-page-footer">
-                  <span className="canvas-save-status">
-                    {lastSavedAt
-                      ? `● 임시 저장 ${formatTime(lastSavedAt)}`
-                      : "○ 아직 저장 안 됨"}
-                  </span>
-
-                  <span>02</span>
-                </div>
               </section>
             </div>
           </section>
 
-          {/* Toolbar */}
+          {/* 도구 */}
           <aside className="canvas-toolbar">
             <Toolbar />
           </aside>

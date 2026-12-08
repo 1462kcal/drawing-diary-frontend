@@ -1,3 +1,4 @@
+import { PenLine } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -5,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { login } from "../features/auth/services/authService";
 import { useAuthStore } from "../features/auth/store/authStore";
 
-import "../features/auth/styles/login.css";
+import "../features/auth/styles/auth.css";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -51,100 +52,68 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="auth-page login-page">
-      <section className="auth-window">
-        {/* Window Header */}
-        <header className="auth-window-header">
-          <div className="auth-window-controls">
-            <span />
-            <span />
-            <span />
-          </div>
-
-          <span className="auth-window-title">drawing diary.</span>
-
-          <div className="auth-window-spacer" />
-        </header>
-
-        {/* Content */}
-        <div className="auth-content">
-          <div className="auth-logo">
-            <span className="auth-logo-mark">♡</span>
-
-            <h1>drawing diary</h1>
-
-            <p>
-              오늘의 그림일기를
-              <br />
-              시작해요.
-            </p>
-          </div>
-
-          <div className="auth-section-label">LOGIN</div>
-
-          <form onSubmit={handleSubmit} className="auth-form">
-            <label className="auth-field">
-              <span>ID</span>
-
-              <input
-                type="text"
-                placeholder="아이디를 입력해주세요"
-                value={loginId}
-                onChange={(e) => setLoginId(e.target.value)}
-                disabled={loading}
-                autoComplete="username"
-              />
-            </label>
-
-            <label className="auth-field">
-              <span>PASSWORD</span>
-
-              <input
-                type="password"
-                placeholder="비밀번호를 입력해주세요"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-                autoComplete="current-password"
-              />
-            </label>
-
-            {error && <p className="auth-error">! {error}</p>}
-
-            <button
-              type="submit"
-              className="auth-submit-button"
-              disabled={loading}
-            >
-              {loading ? "로그인 중..." : "로그인 →"}
-            </button>
-          </form>
-
-          <div className="auth-divider">
-            <span />
-            <small>OR</small>
-            <span />
-          </div>
-
-          <div className="auth-signup">
-            <span>아직 계정이 없나요?</span>
-
-            <button
-              type="button"
-              onClick={() => navigate("/signup")}
-              disabled={loading}
-            >
-              회원가입 →
-            </button>
-          </div>
+    <main className="auth-page">
+      <section className="auth-card">
+        <div className="auth-brand">
+          <span className="auth-logo-mark">
+            <PenLine size={18} aria-hidden="true" />
+          </span>
+          <span>drawing diary</span>
         </div>
 
-        {/* Footer */}
-        <footer className="auth-footer">
-          <span>♡ shared diary</span>
+        <h1>다시 만나서 반가워요</h1>
+        <p className="auth-lead">로그인하고 오늘의 그림일기를 시작해요.</p>
 
-          <span>LOGIN / 01</span>
-        </footer>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <label className="auth-field">
+            <span>아이디</span>
+            <input
+              type="text"
+              placeholder="아이디를 입력해주세요"
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              disabled={loading}
+              autoComplete="username"
+            />
+          </label>
+
+          <label className="auth-field">
+            <span>비밀번호</span>
+            <input
+              type="password"
+              placeholder="비밀번호를 입력해주세요"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
+              autoComplete="current-password"
+            />
+          </label>
+
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="auth-submit-button"
+            disabled={loading}
+          >
+            {loading ? "로그인 중..." : "로그인"}
+          </button>
+        </form>
+
+        <div className="auth-signup">
+          <span>아직 계정이 없나요?</span>
+          <button
+            type="button"
+            onClick={() => navigate("/signup")}
+            disabled={loading}
+          >
+            회원가입
+          </button>
+        </div>
       </section>
     </main>
   );

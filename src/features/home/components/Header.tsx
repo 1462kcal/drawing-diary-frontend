@@ -1,52 +1,33 @@
-import { Search } from "lucide-react";
+import { Bell, Search } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { logout as logoutApi } from "../../auth/services/authService";
-import { useAuthStore } from "../../auth/store/authStore";
+interface HeaderProps {
+  unreadCount?: number;
+}
 
-export default function Header() {
-  const refreshToken = useAuthStore((state) => state.refreshToken);
-  const clearAuth = useAuthStore((state) => state.logout);
-
-  const handleLogout = async () => {
-    if (!window.confirm("로그아웃 하시겠어요?")) return;
-
-    try {
-      if (refreshToken) {
-        await logoutApi(refreshToken);
-      }
-    } catch (error) {
-      console.error("로그아웃 API 요청 실패:", error);
-    } finally {
-      // 성공 여부와 관계없이 로컬 상태 초기화 → ProtectedRoute가 /login으로 보냄
-      clearAuth();
-    }
-  };
-
+// 상단 바: 모바일에서는 로고 + 알림, 데스크톱에서는 검색 중심
+export default function Header({ unreadCount = 0 }: HeaderProps) {
   return (
     <header className="home-header">
-      <div className="home-header-title">drawing diary.</div>
+      <Link to="/" className="home-header-brand">
+        drawing diary
+      </Link>
 
-      <div className="home-header-actions">
-        <div className="home-search">
-          <Search size={13} aria-hidden="true" />
-
-          <input type="text" placeholder="일기 검색" aria-label="일기 검색" />
-        </div>
+      <div className="home-search">
+        <Search size={16} aria-hidden="true" />
+        <input type="search" placeholder="일기 검색" aria-label="일기 검색" />
       </div>
 
-      <div className="home-window-controls">
-        <span className="window-minimize">-</span>
-        <span className="window-maximize">□</span>
-
-        <button
-          type="button"
-          className="window-close"
-          aria-label="로그아웃"
-          onClick={handleLogout}
-        >
-          ×
-        </button>
-      </div>
+      <Link
+        to="/notifications"
+        className="icon-btn home-header-bell"
+        aria-label={
+          unreadCount > 0 ? `알림 (읽지 않음 ${unreadCount})` : "알림"
+        }
+      >
+        <Bell size={20} aria-hidden="true" />
+        {unreadCount > 0 && <span className="notification-dot" />}
+      </Link>
     </header>
   );
 }

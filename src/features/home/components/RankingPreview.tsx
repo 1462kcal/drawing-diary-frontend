@@ -75,10 +75,10 @@ export default function RankingPreview() {
     return (
       <section className="ranking-section">
         <div className="feed-state">
-          <p>! {error}</p>
+          <p>{error}</p>
 
           <button type="button" className="text-button" onClick={reload}>
-            다시 시도 →
+            다시 시도
           </button>
         </div>
       </section>
@@ -98,60 +98,45 @@ export default function RankingPreview() {
 
   return (
     <section className="ranking-section">
-      <div className="ranking-window">
-        <div className="ranking-window-header">
-          <span>RANKING</span>
+      <ol className="ranking-list">
+        {items.map((item) => (
+          <li
+            key={item.diaryId}
+            className={`ranking-item ${item.rank <= 3 ? "top-ranking" : ""}`}
+            onClick={() => navigate(`/diary/${item.diaryId}`)}
+          >
+            <span className="ranking-number">{item.rank}</span>
 
-          <span>TOP {String(items.length).padStart(2, "0")}</span>
-        </div>
+            <span className="ranking-avatar">
+              {item.thumbnailUrl ? (
+                <img src={item.thumbnailUrl} alt="" loading="lazy" />
+              ) : null}
+            </span>
 
-        <div className="ranking-list">
-          {items.map((item) => (
-            <article
-              key={item.diaryId}
-              className={`ranking-item ${item.rank <= 3 ? "top-ranking" : ""}`}
-              onClick={() => navigate(`/diary/${item.diaryId}`)}
-              style={{ cursor: "pointer" }}
-            >
-              <div className="ranking-number">
-                {String(item.rank).padStart(2, "0")}
-              </div>
+            <span className="ranking-info">
+              <h3>{item.title}</h3>
+              <span>@{item.authorNickname}</span>
+            </span>
 
-              <div className="ranking-avatar">
-                {item.thumbnailUrl ? (
-                  <img src={item.thumbnailUrl} alt="" />
-                ) : item.rank === 1 ? (
-                  "♕"
-                ) : (
-                  "♡"
-                )}
-              </div>
+            <span className="ranking-score">
+              <strong>{item.totalScore}</strong>
+              <small>점</small>
+            </span>
+          </li>
+        ))}
+      </ol>
 
-              <div className="ranking-info">
-                <h3>{item.title}</h3>
-
-                <span>
-                  @{item.authorNickname} · {item.totalScore}점
-                </span>
-              </div>
-
-              <div className="ranking-arrow">→</div>
-            </article>
-          ))}
-        </div>
-      </div>
-
-      {error && <p className="feed-state">! {error}</p>}
+      {error && <p className="feed-state">{error}</p>}
 
       {hasMore && (
         <div className="feed-more">
           <button
             type="button"
-            className="text-button"
+            className="btn"
             onClick={loadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? "불러오는 중..." : "더 보기 ↓"}
+            {loadingMore ? "불러오는 중..." : "더 보기"}
           </button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { KeyboardEvent } from "react";
 
@@ -135,7 +136,7 @@ export default function PublishDialog({
 
         <div className="pd-body">
           {/* 공개 범위 */}
-          <div className="pd-label">VISIBILITY</div>
+          <div className="pd-label">공개 범위</div>
 
           <div className="pd-radio-group">
             {VISIBILITY_OPTIONS.map((option) => (
@@ -163,7 +164,7 @@ export default function PublishDialog({
           </div>
 
           {/* 카테고리 */}
-          <div className="pd-label">CATEGORY</div>
+          <div className="pd-label">카테고리</div>
 
           <select
             className="pd-select"
@@ -184,7 +185,7 @@ export default function PublishDialog({
 
           {/* 태그 */}
           <div className="pd-label">
-            TAGS · {tags.length} / {MAX_TAGS}
+            태그 {tags.length}/{MAX_TAGS}
           </div>
 
           <div className="pd-tag-box">
@@ -199,7 +200,7 @@ export default function PublishDialog({
                   }
                   disabled={submitting}
                 >
-                  ×
+                  <X size={14} aria-hidden="true" />
                 </button>
               </span>
             ))}
@@ -220,7 +221,7 @@ export default function PublishDialog({
             />
           </div>
 
-          {error && <p className="pd-error">! {error}</p>}
+          {error && <p className="pd-error">{error}</p>}
         </div>
 
         <footer className="pd-footer">
@@ -239,7 +240,7 @@ export default function PublishDialog({
             onClick={handleConfirm}
             disabled={submitting}
           >
-            {submitting ? "발행 중..." : "발행하기 →"}
+            {submitting ? "발행 중..." : "발행하기"}
           </button>
         </footer>
       </div>

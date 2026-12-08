@@ -30,7 +30,7 @@ export default function Toolbar() {
       ======================================= */}
       <section className="canvas-tool-panel">
         <div className="canvas-panel-titlebar">
-          <span>HISTORY</span>
+          <span>기록</span>
 
           {/* <div className="canvas-panel-buttons">
             <span />
@@ -41,13 +41,13 @@ export default function Toolbar() {
         <div className="canvas-tool-panel-content">
           <div className="history-buttons">
             <ToolButton onClick={undo} disabled={undoStack.length === 0}>
-              <Undo2 size={15} />
-              <span>Undo</span>
+              <Undo2 size={18} />
+              <span>되돌리기</span>
             </ToolButton>
 
             <ToolButton onClick={redo} disabled={redoStack.length === 0}>
-              <Redo2 size={15} />
-              <span>Redo</span>
+              <Redo2 size={18} />
+              <span>다시</span>
             </ToolButton>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function Toolbar() {
       ======================================= */}
       <section className="canvas-tool-panel">
         <div className="canvas-panel-titlebar">
-          <span>TOOLS</span>
+          <span>도구</span>
 
           {/* <div className="canvas-panel-buttons">
             <span />
@@ -69,32 +69,32 @@ export default function Toolbar() {
         <div className="canvas-tool-panel-content">
           <div className="drawing-tools">
             <ToolButton active={tool === "pen"} onClick={() => setTool("pen")}>
-              <Pen size={15} />
-              <span>Pen</span>
+              <Pen size={18} />
+              <span>펜</span>
             </ToolButton>
 
             <ToolButton
               active={tool === "eraser"}
               onClick={() => setTool("eraser")}
             >
-              <Eraser size={15} />
-              <span>Eraser</span>
+              <Eraser size={18} />
+              <span>지우개</span>
             </ToolButton>
 
             <ToolButton
               active={tool === "eyedropper"}
               onClick={() => setTool("eyedropper")}
             >
-              <Pipette size={15} />
-              <span>Pick</span>
+              <Pipette size={18} />
+              <span>스포이드</span>
             </ToolButton>
 
             <ToolButton
               active={tool === "bucket"}
               onClick={() => setTool("bucket")}
             >
-              <PaintBucket size={15} />
-              <span>Fill</span>
+              <PaintBucket size={18} />
+              <span>채우기</span>
             </ToolButton>
           </div>
         </div>
@@ -105,7 +105,7 @@ export default function Toolbar() {
       ======================================= */}
       <section className="canvas-tool-panel">
         <div className="canvas-panel-titlebar">
-          <span>BRUSH</span>
+          <span>브러시</span>
 
           {/* <div className="canvas-panel-buttons">
             <span />

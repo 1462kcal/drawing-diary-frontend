@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import type { Diary } from "../types/profile";
@@ -112,12 +113,8 @@ export default function DiaryCalendar({
   });
 
   return (
-    <section className="retro-panel calendar-panel">
-      <div className="retro-titlebar">
-        <span>CALENDAR</span>
-
-        <div className="retro-buttons"></div>
-      </div>
+    <section className="side-panel calendar-panel">
+      <h3 className="side-panel-title">캘린더</h3>
 
       <div className="calendar-content">
         <div className="calendar-navigation">
@@ -126,13 +123,13 @@ export default function DiaryCalendar({
             onClick={handlePreviousMonth}
             aria-label="이전 달"
           >
-            &lt;
+            <ChevronLeft size={18} aria-hidden="true" />
           </button>
 
           <span>{monthLabel}</span>
 
           <button type="button" onClick={handleNextMonth} aria-label="다음 달">
-            &gt;
+            <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -177,7 +174,7 @@ export default function DiaryCalendar({
 
         <div className="calendar-description">
           <span className="calendar-diary-dot" />
-          <span>diary written</span>
+          <span>일기를 쓴 날</span>
         </div>
       </div>
     </section>

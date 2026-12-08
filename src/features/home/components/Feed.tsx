@@ -24,10 +24,10 @@ export default function Feed() {
     return (
       <section className="feed-section">
         <div className="feed-state">
-          <p>! {error}</p>
+          <p>{error}</p>
 
           <button type="button" className="text-button" onClick={reload}>
-            다시 시도 →
+            다시 시도
           </button>
         </div>
       </section>
@@ -38,7 +38,7 @@ export default function Feed() {
     return (
       <section className="feed-section">
         <div className="feed-state">
-          <p>아직 피드가 비어있어요.</p>
+          <strong>아직 피드가 비어있어요</strong>
           <p>다른 사람을 팔로우하면 일기가 여기에 나타나요.</p>
         </div>
       </section>
@@ -48,12 +48,12 @@ export default function Feed() {
   return (
     <section className="feed-section">
       <div className="feed-list">
-        {items.map((diary, index) => (
-          <FeedCard key={diary.id} item={diary} index={index} />
+        {items.map((diary) => (
+          <FeedCard key={diary.id} item={diary} />
         ))}
       </div>
 
-      {error && <p className="feed-state">! {error}</p>}
+      {error && <p className="feed-state">{error}</p>}
 
       {hasMore && (
         <div className="feed-more">
@@ -63,7 +63,7 @@ export default function Feed() {
             onClick={loadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? "불러오는 중..." : "더 보기 ↓"}
+            {loadingMore ? "불러오는 중..." : "더 보기"}
           </button>
         </div>
       )}

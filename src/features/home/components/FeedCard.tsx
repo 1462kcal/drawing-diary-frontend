@@ -1,10 +1,9 @@
 import { useNavigate } from "react-router-dom";
-
+import { Heart, MessageCircle, UserRound } from "lucide-react";
 import type { FeedDiary } from "../types/feed";
 
 interface FeedCardProps {
   item: FeedDiary;
-  index?: number;
 }
 
 function formatDate(value: string) {
@@ -21,81 +20,77 @@ function formatDate(value: string) {
   return `${year}.${month}.${day}`;
 }
 
-export default function FeedCard({ item, index = 0 }: FeedCardProps) {
+export default function FeedCard({ item }: FeedCardProps) {
   const navigate = useNavigate();
 
   const { author } = item;
 
   const goToDiary = () => navigate(`/diary/${item.id}`);
 
+  const goToAuthor = () => {
+    if (author.userId > 0) navigate(`/users/${author.userId}`);
+  };
+
   // 카테고리가 있으면 카테고리, 없으면 태그를 보여줌
   const label = item.categoryName
-    ? `# ${item.categoryName}`
+    ? `#${item.categoryName}`
     : item.tags.length > 0
       ? item.tags.map((tag) => `#${tag.name}`).join(" ")
-      : "# 그림일기";
+      : "";
 
   return (
-    <article className={`feed-card feed-card-${index % 3}`}>
+    <article className="feed-card">
       <div className="feed-card-top">
-        <div
+        <button
+          type="button"
           className="feed-author"
-          onClick={() =>
-            author.userId > 0 && navigate(`/users/${author.userId}`)
-          }
-          style={{ cursor: author.userId > 0 ? "pointer" : "default" }}
+          onClick={goToAuthor}
+          disabled={author.userId <= 0}
         >
-          <div className="feed-author-avatar">
+          <span className="feed-author-avatar avatar">
             {author.profileImageUrl ? (
               <img src={author.profileImageUrl} alt="" />
             ) : (
-              <span>♡</span>
+              <UserRound size={16} aria-hidden="true" />
             )}
-          </div>
+          </span>
 
-          <div>
-            <strong>@{author.nickname}</strong>
-
-            <span>just posted</span>
-          </div>
-        </div>
+          <span className="feed-author-name">{author.nickname}</span>
+        </button>
 
         <span className="feed-card-date">{formatDate(item.createdAt)}</span>
       </div>
 
-      <div className="feed-card-paper">
-        <div className="feed-card-category">{label}</div>
+      <button type="button" className="feed-image" onClick={goToDiary}>
+        {item.imageUrl ? (
+          <img src={item.imageUrl} alt={item.title} loading="lazy" />
+        ) : (
+          <span className="empty-feed-image">그림이 없는 일기예요</span>
+        )}
+      </button>
 
+      <div className="feed-card-body">
         <h3>{item.title}</h3>
 
-        <div className="feed-image">
-          {item.imageUrl ? (
-            <img src={item.imageUrl} alt={item.title} />
-          ) : (
-            <div className="empty-feed-image">
-              <span>♡</span>
-              <small>drawing diary</small>
-            </div>
-          )}
-        </div>
-
         <p>{item.content}</p>
+
+        {label && <div className="feed-card-category">{label}</div>}
       </div>
 
       <div className="feed-card-bottom">
         <div className="feed-reactions">
-          {/* 좋아요/댓글은 3단계(일기 상세)에서 연결 */}
+          {/* 좋아요/댓글은 일기 상세에서 처리 */}
           <button type="button" aria-label="좋아요" onClick={goToDiary}>
-            ♡
+            <Heart size={20} aria-hidden="true" />
           </button>
 
           <button type="button" aria-label="댓글" onClick={goToDiary}>
-            ○
+            <MessageCircle size={20} aria-hidden="true" />
           </button>
         </div>
 
         <button type="button" className="text-button" onClick={goToDiary}>
-          view diary →
+          일기 보기
         </button>
       </div>
     </article>

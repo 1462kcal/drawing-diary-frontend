@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Bell, Heart, Mail, MessageCircle, UserPlus } from "lucide-react";
+import type { ReactNode } from "react";
 
 import {
   getNotifications,
@@ -15,40 +17,44 @@ import type { AppNotification } from "../features/notification/types/notificatio
 import "../features/diary/styles/diary-detail.css";
 import "../features/notification/styles/notifications.css";
 
-function describe(item: AppNotification) {
+function describe(item: AppNotification): {
+  icon: ReactNode;
+  text: string;
+  hint: string;
+} {
   const who = `@${item.senderNickname ?? "누군가"}`;
 
   switch (item.type) {
     case "ROOM_INVITE":
       return {
-        icon: "✉",
+        icon: <Mail size={18} aria-hidden="true" />,
         text: `${who}님이 그림방에 초대했어요`,
         hint: "눌러서 참여하기",
       };
 
     case "FOLLOW":
       return {
-        icon: "♡",
+        icon: <UserPlus size={18} aria-hidden="true" />,
         text: `${who}님이 회원님을 팔로우했어요`,
         hint: "",
       };
 
     case "COMMENT":
       return {
-        icon: "○",
+        icon: <MessageCircle size={18} aria-hidden="true" />,
         text: `${who}님이 댓글을 남겼어요`,
         hint: "눌러서 일기 보기",
       };
 
     case "LIKE":
       return {
-        icon: "♥",
+        icon: <Heart size={18} aria-hidden="true" />,
         text: `${who}님이 일기에 좋아요를 눌렀어요`,
         hint: "눌러서 일기 보기",
       };
 
     default:
-      return { icon: "•", text: "새 알림이 있어요", hint: "" };
+      return { icon: <Bell size={18} aria-hidden="true" />, text: "새 알림이 있어요", hint: "" };
   }
 }
 
@@ -147,7 +153,7 @@ export default function NotificationsPage() {
     if (items.length === 0) {
       return (
         <div className="dd-state">
-          {error ? `! ${error}` : "아직 알림이 없어요."}
+          {error ? error : "아직 알림이 없어요."}
         </div>
       );
     }
@@ -156,7 +162,7 @@ export default function NotificationsPage() {
       <>
         <div className="nt-toolbar">
           <div className="dd-section-label">
-            NOTIFICATIONS · 읽지 않음 {unreadCount}
+            읽지 않은 알림 {unreadCount}개
           </div>
 
           <button
@@ -187,7 +193,7 @@ export default function NotificationsPage() {
 
                     <small>
                       {formatDateTime(item.createdAt)}
-                      {hint ? ` · ${hint}` : ""}
+                      {hint ? `  ${hint}` : ""}
                     </small>
                   </span>
 
@@ -198,34 +204,27 @@ export default function NotificationsPage() {
           })}
         </ul>
 
-        {error && <p className="dd-error">! {error}</p>}
+        {error && <p className="dd-error">{error}</p>}
       </>
     );
   };
 
   return (
     <main className="dd-page">
-      <section className="dd-window">
-        <header className="dd-titlebar">
-          <div className="dd-controls">
-            <span />
-            <span />
-            <span />
-          </div>
+      <header className="dd-topbar">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => navigate("/")}
+          aria-label="홈으로"
+        >
+          <ArrowLeft size={22} aria-hidden="true" />
+        </button>
 
-          <span>notifications.</span>
+        <h1>알림</h1>
+      </header>
 
-          <button
-            type="button"
-            className="dd-link"
-            onClick={() => navigate("/")}
-          >
-            ← home
-          </button>
-        </header>
-
-        <div className="dd-body">{renderBody()}</div>
-      </section>
+      <div className="dd-body">{renderBody()}</div>
     </main>
   );
 }

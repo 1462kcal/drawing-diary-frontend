@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 
@@ -118,11 +119,15 @@ export default function ProfileEditDialog({
         </header>
 
         <div className="pd-body">
-          <div className="pd-label">PHOTO</div>
+          <div className="pd-label">프로필 사진</div>
 
           <div className="pf-photo-row">
             <div className="pf-photo-preview">
-              {imageUrl ? <img src={imageUrl} alt="프로필 미리보기" /> : "♡"}
+              {imageUrl ? (
+                <img src={imageUrl} alt="프로필 미리보기" />
+              ) : (
+                <UserRound size={28} aria-hidden="true" />
+              )}
             </div>
 
             <div className="pf-photo-buttons">
@@ -156,7 +161,7 @@ export default function ProfileEditDialog({
             />
           </div>
 
-          <div className="pd-label">NICKNAME</div>
+          <div className="pd-label">닉네임</div>
 
           <input
             type="text"
@@ -168,7 +173,7 @@ export default function ProfileEditDialog({
           />
 
           <div className="pd-label">
-            BIO · {bio.length} / {MAX_BIO_LENGTH}
+            소개 {bio.length}/{MAX_BIO_LENGTH}
           </div>
 
           <textarea
@@ -180,7 +185,7 @@ export default function ProfileEditDialog({
             disabled={busy}
           />
 
-          {error && <p className="pd-error">! {error}</p>}
+          {error && <p className="pd-error">{error}</p>}
         </div>
 
         <footer className="pd-footer">

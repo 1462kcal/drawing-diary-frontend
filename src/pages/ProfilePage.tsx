@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -32,7 +33,6 @@ import type {
 } from "../features/profile/types/profile";
 
 import "../features/profile/styles/profile.css";
-import "../features/profile/styles/profile-extra.css";
 
 type Dialog = "followers" | "followings" | "edit" | null;
 
@@ -302,7 +302,7 @@ function ProfileContent({ userParam }: { userParam: string | undefined }) {
       <main className="profile-page">
         <div className="profile-window">
           <div className="profile-state">
-            <span>loading...</span>
+            <span>불러오는 중...</span>
           </div>
         </div>
       </main>
@@ -321,7 +321,7 @@ function ProfileContent({ userParam }: { userParam: string | undefined }) {
               className="pf-button"
               onClick={() => navigate(-1)}
             >
-              ← 돌아가기
+              돌아가기
             </button>
           </div>
         </div>
@@ -332,18 +332,21 @@ function ProfileContent({ userParam }: { userParam: string | undefined }) {
   return (
     <main className="profile-page">
       <div className="profile-window">
-        <header className="profile-window-header">
-          <div className="window-controls">
-            <span />
-            <span />
-            <span
-              onClick={() => navigate(-1)}
-              style={{ cursor: "pointer" }}
-              title="닫기"
-            />
-          </div>
+        <header className="profile-topbar">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => navigate(-1)}
+            aria-label="뒤로 가기"
+          >
+            <ArrowLeft size={22} aria-hidden="true" />
+          </button>
 
-          <span className="window-title">{user.nickname}'s diary</span>
+          <h1>{isMe ? "내 일기장" : `${user.nickname}님의 일기장`}</h1>
+
+          <span className="profile-topbar-count">
+            일기 {filteredDiaries.length}
+          </span>
         </header>
 
         <div className="profile-layout">
@@ -378,7 +381,7 @@ function ProfileContent({ userParam }: { userParam: string | undefined }) {
                     type="button"
                     onClick={() => navigate(`/diary/${currentDiary.id}`)}
                   >
-                    댓글 · 좋아요 보기 →
+                    댓글 · 좋아요 보기
                   </button>
                 </div>
               )}
@@ -405,11 +408,6 @@ function ProfileContent({ userParam }: { userParam: string | undefined }) {
           </aside>
         </div>
 
-        <footer className="profile-window-footer">
-          <span>♡ personal diary archive</span>
-
-          <span>{filteredDiaries.length} entries</span>
-        </footer>
       </div>
 
       {(dialog === "followers" || dialog === "followings") && (

@@ -4,6 +4,8 @@ import { useLocation } from "react-router-dom";
 import Header from "../features/home/components/Header";
 import Sidebar from "../features/home/components/Sidebar";
 import HomeContent from "../features/home/components/HomeContent";
+import MobileTabBar from "../features/home/components/MobileTabBar";
+import { useUnreadCount } from "../features/notification/hooks/useUnreadCount";
 
 import { getMyProfile } from "../features/home/services/homeService";
 
@@ -18,6 +20,7 @@ export default function HomePage() {
   const location = useLocation();
 
   const accessToken = useAuthStore((state) => state.accessToken);
+  const unreadCount = useUnreadCount();
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -65,24 +68,18 @@ export default function HomePage() {
   }, [accessToken]);
 
   return (
-    <div className="home-page">
-      <div className="home-window">
-        <Header />
+    <div className="app-shell">
+      <Sidebar user={user} loading={loading} unreadCount={unreadCount} />
 
-        <div className="home-layout">
-          <Sidebar user={user} loading={loading} />
+      <div className="app-body">
+        <Header unreadCount={unreadCount} />
 
-          <main className="home-main">
-            {!loading && <HomeContent user={user} activeTab={activeTab} />}
-          </main>
-        </div>
-
-        <footer className="home-footer">
-          <span>♡ shared diary</span>
-
-          <span>drawing diary community</span>
-        </footer>
+        <main className="home-main">
+          {!loading && <HomeContent user={user} activeTab={activeTab} />}
+        </main>
       </div>
+
+      <MobileTabBar />
     </div>
   );
 }

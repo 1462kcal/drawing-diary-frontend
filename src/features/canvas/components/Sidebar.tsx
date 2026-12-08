@@ -8,7 +8,7 @@ export default function Sidebar() {
       {/* 색상 선택 */}
       <section className="canvas-panel">
         <div className="canvas-panel-titlebar">
-          <span>COLOR</span>
+          <span>색상</span>
           {/* <div className="canvas-panel-buttons">
             <span />
             <span />
@@ -23,7 +23,7 @@ export default function Sidebar() {
       {/* 최근 색상 */}
       <section className="canvas-panel">
         <div className="canvas-panel-titlebar">
-          <span>PALETTE</span>
+          <span>팔레트</span>
           {/* <div className="canvas-panel-buttons">
             <span />
             <span />
@@ -38,7 +38,7 @@ export default function Sidebar() {
       {/* 레이어 */}
       <section className="canvas-panel canvas-layer-panel">
         <div className="canvas-panel-titlebar">
-          <span>LAYERS</span>
+          <span>레이어</span>
           <div className="canvas-panel-buttons"></div>
         </div>
 

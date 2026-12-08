@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Heart } from "lucide-react";
 
 import { ApiError } from "../api/client";
 import { useAuthStore } from "../features/auth/store/authStore";
@@ -249,14 +250,14 @@ export default function DiaryDetailPage() {
     if (error || !diary) {
       return (
         <div className="dd-state">
-          <p>! {error || "일기를 불러오지 못했어요."}</p>
+          <p>{error || "일기를 불러오지 못했어요."}</p>
 
           <button
             type="button"
             className="dd-link"
             onClick={() => navigate(-1)}
           >
-            ← 돌아가기
+            돌아가기
           </button>
         </div>
       );
@@ -267,9 +268,10 @@ export default function DiaryDetailPage() {
         <article className="dd-paper">
           <div className="dd-meta">
             <span>{formatDate(diary.createdAt)}</span>
-
-            <span>
-              {diary.categoryName ? `# ${diary.categoryName} · ` : ""}
+            {diary.categoryName && (
+              <span className="dd-category">#{diary.categoryName}</span>
+            )}
+            <span className="dd-visibility">
               {VISIBILITY_LABEL[diary.visibility] ?? diary.visibility}
             </span>
           </div>
@@ -280,7 +282,7 @@ export default function DiaryDetailPage() {
             {diary.imageUrl ? (
               <img src={diary.imageUrl} alt={diary.title} />
             ) : (
-              <div className="dd-image-empty">♡</div>
+              <div className="dd-image-empty">그림이 없는 일기예요</div>
             )}
           </div>
 
@@ -303,7 +305,11 @@ export default function DiaryDetailPage() {
                 disabled={likeBusy}
                 aria-pressed={liked}
               >
-                {liked ? "♥" : "♡"}
+                <Heart
+                  size={20}
+                  fill={liked ? "currentColor" : "none"}
+                  aria-hidden="true"
+                />
               </button>
 
               <button
@@ -344,7 +350,7 @@ export default function DiaryDetailPage() {
         <AiScorePanel diaryId={id} canScore={isCollaborator} />
 
         <section className="dd-comments">
-          <div className="dd-section-label">COMMENTS · {comments.length}</div>
+          <div className="dd-section-label">댓글 {comments.length}</div>
 
           {comments.length === 0 ? (
             <div className="dd-empty">첫 댓글을 남겨보세요.</div>
@@ -438,40 +444,33 @@ export default function DiaryDetailPage() {
                 className="dd-submit"
                 disabled={submitting || !commentText.trim()}
               >
-                {submitting ? "등록 중..." : "댓글 등록 →"}
+                {submitting ? "등록 중..." : "댓글 등록"}
               </button>
             </div>
           </form>
         </section>
 
-        {actionError && <p className="dd-error">! {actionError}</p>}
+        {actionError && <p className="dd-error">{actionError}</p>}
       </>
     );
   };
 
   return (
     <main className="dd-page">
-      <section className="dd-window">
-        <header className="dd-titlebar">
-          <div className="dd-controls">
-            <span />
-            <span />
-            <span />
-          </div>
+      <header className="dd-topbar">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => navigate(-1)}
+          aria-label="뒤로 가기"
+        >
+          <ArrowLeft size={22} aria-hidden="true" />
+        </button>
 
-          <span>drawing diary.</span>
+        <h1>그림일기</h1>
+      </header>
 
-          <button
-            type="button"
-            className="dd-link"
-            onClick={() => navigate(-1)}
-          >
-            ← back
-          </button>
-        </header>
-
-        <div className="dd-body">{renderBody()}</div>
-      </section>
+      <div className="dd-body">{renderBody()}</div>
     </main>
   );
 }

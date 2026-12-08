@@ -59,7 +59,7 @@ export default function AiScorePanel({ diaryId, canScore }: AiScorePanelProps) {
 
   return (
     <section className="dd-score">
-      <div className="dd-section-label">AI SCORE</div>
+      <div className="dd-section-label">AI 평가</div>
 
       {score ? (
         <>
@@ -104,8 +104,8 @@ export default function AiScorePanel({ diaryId, canScore }: AiScorePanelProps) {
             {scoring
               ? "AI가 그림을 보는 중..."
               : score
-                ? "다시 채점 →"
-                : "AI 채점 받기 →"}
+                ? "다시 채점받기"
+                : "AI 채점 받기"}
           </button>
 
           {scoring && (
@@ -114,7 +114,7 @@ export default function AiScorePanel({ diaryId, canScore }: AiScorePanelProps) {
         </div>
       )}
 
-      {error && <p className="dd-error">! {error}</p>}
+      {error && <p className="dd-error">{error}</p>}
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
 interface DiaryNavigatorProps {
   currentIndex: number;
   totalCount: number;
@@ -16,20 +18,18 @@ export default function DiaryNavigator({
   }
 
   return (
-    <nav className="diary-navigator">
+    <nav className="diary-navigator" aria-label="일기 넘기기">
       <button
         type="button"
         className="diary-nav-button"
         onClick={onPrevious}
         aria-label="이전 일기"
       >
-        &lt;
+        <ChevronLeft size={20} aria-hidden="true" />
       </button>
 
       <span className="diary-page-number">
-        {currentIndex + 1}
-        {" / "}
-        {totalCount}
+        {currentIndex + 1} / {totalCount}
       </span>
 
       <button
@@ -38,7 +38,7 @@ export default function DiaryNavigator({
         onClick={onNext}
         aria-label="다음 일기"
       >
-        &gt;
+        <ChevronRight size={20} aria-hidden="true" />
       </button>
     </nav>
   );

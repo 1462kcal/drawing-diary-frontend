@@ -103,7 +103,7 @@ export default function GuideDialog({
         </header>
 
         <div className="pd-body">
-          <div className="pd-label">TODAY</div>
+          <div className="pd-label">오늘 있었던 일</div>
 
           <textarea
             className="pd-textarea"
@@ -119,7 +119,7 @@ export default function GuideDialog({
             onClick={handleGenerate}
             disabled={busy || !text.trim()}
           >
-            {loading ? "가이드 만드는 중..." : "가이드 3종 만들기 ✦"}
+            {loading ? "가이드 만드는 중..." : "가이드 3종 만들기"}
           </button>
 
           {loading && (
@@ -130,7 +130,7 @@ export default function GuideDialog({
 
           {guides.length > 0 && (
             <>
-              <div className="pd-label">PICK ONE</div>
+              <div className="pd-label">마음에 드는 밑그림 선택</div>
 
               <div className="pd-guide-grid">
                 {guides.map((item) => (
@@ -160,7 +160,7 @@ export default function GuideDialog({
 
           {guideImage && (
             <>
-              <div className="pd-label">CURRENT GUIDE</div>
+              <div className="pd-label">현재 밑그림</div>
 
               <div className="pd-guide-controls">
                 <label>
@@ -196,7 +196,7 @@ export default function GuideDialog({
             </>
           )}
 
-          {error && <p className="pd-error">! {error}</p>}
+          {error && <p className="pd-error">{error}</p>}
         </div>
 
         <footer className="pd-footer">

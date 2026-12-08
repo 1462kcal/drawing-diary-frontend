@@ -1,3 +1,4 @@
+import { Check, Pencil, Plus, X } from "lucide-react";
 import { useState } from "react";
 import type { KeyboardEvent } from "react";
 
@@ -128,22 +129,18 @@ export default function CategoryPanel({
       />
 
       <button type="button" onClick={commit} disabled={busy}>
-        ✓
+        <Check size={16} aria-hidden="true" />
       </button>
 
       <button type="button" onClick={cancelEdit} disabled={busy}>
-        ×
+        <X size={16} aria-hidden="true" />
       </button>
     </div>
   );
 
   return (
-    <section className="retro-panel category-panel">
-      <div className="retro-titlebar">
-        <span>CATEGORY</span>
-
-        <div className="retro-buttons"></div>
-      </div>
+    <section className="side-panel category-panel">
+      <h3 className="side-panel-title">카테고리</h3>
 
       <div className="category-content">
         <button
@@ -156,11 +153,7 @@ export default function CategoryPanel({
             .join(" ")}
           onClick={() => onSelectCategory(null)}
         >
-          <span className="category-arrow">
-            {selectedCategory === null ? "▶" : "▷"}
-          </span>
-
-          <span>ALL</span>
+          <span>전체</span>
         </button>
 
         {categories.map((category) => {
@@ -182,8 +175,6 @@ export default function CategoryPanel({
                   .join(" ")}
                 onClick={() => onSelectCategory(category.id)}
               >
-                <span className="category-arrow">{selected ? "▶" : "▷"}</span>
-
                 <span>{category.name}</span>
               </button>
 
@@ -195,7 +186,7 @@ export default function CategoryPanel({
                     onClick={() => startRename(category)}
                     disabled={busy}
                   >
-                    ✎
+                    <Pencil size={14} aria-hidden="true" />
                   </button>
 
                   <button
@@ -204,7 +195,7 @@ export default function CategoryPanel({
                     onClick={() => handleDelete(category)}
                     disabled={busy}
                   >
-                    ×
+                    <X size={16} aria-hidden="true" />
                   </button>
                 </span>
               )}
@@ -222,11 +213,12 @@ export default function CategoryPanel({
               onClick={startNew}
               disabled={busy}
             >
-              + 새 카테고리
+              <Plus size={14} aria-hidden="true" />
+              새 카테고리
             </button>
           ))}
 
-        {error && <p className="pf-category-error">! {error}</p>}
+        {error && <p className="pf-category-error">{error}</p>}
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { Check, Pencil, Plus, UserRound, Users, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -213,17 +214,17 @@ export default function RoomPage() {
       <div className="room-container">
         <header className="room-header">
           <div>
-            <span className="room-eyebrow">ROOM #{id}</span>
             <h1>친구 초대</h1>
             <p>함께 작업할 친구를 선택하세요.</p>
           </div>
 
           <button
             className="room-close-button"
+            aria-label="닫기"
             onClick={() => navigate("/")}
             type="button"
           >
-            ✕
+            <X size={20} aria-hidden="true" />
           </button>
         </header>
 
@@ -238,7 +239,9 @@ export default function RoomPage() {
               className="room-mode-card"
               onClick={handleStart}
             >
-              <span className="mode-icon">✎</span>
+              <span className="mode-icon">
+                <Pencil size={20} aria-hidden="true" />
+              </span>
               <strong>혼자 작업</strong>
               <span>나만의 그림일기 작성</span>
             </button>
@@ -252,7 +255,9 @@ export default function RoomPage() {
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              <span className="mode-icon">♡</span>
+              <span className="mode-icon">
+                <Users size={20} aria-hidden="true" />
+              </span>
               <strong>함께 작업</strong>
               <span>친구를 초대해 작업</span>
             </button>
@@ -271,7 +276,9 @@ export default function RoomPage() {
                 {member.profileImageUrl ? (
                   <img src={member.profileImageUrl} alt="" />
                 ) : (
-                  <div className="room-avatar-placeholder">♡</div>
+                  <div className="room-avatar-placeholder">
+                    <UserRound size={16} aria-hidden="true" />
+                  </div>
                 )}
 
                 <span>{member.nickname}</span>
@@ -334,12 +341,18 @@ export default function RoomPage() {
                         className="room-friend-avatar"
                       />
                     ) : (
-                      <span className="room-avatar-placeholder">♡</span>
+                      <span className="room-avatar-placeholder">
+                        <UserRound size={16} aria-hidden="true" />
+                      </span>
                     )}
 
                     <span className="room-friend-name">{user.nickname}</span>
 
-                    <span className="room-check">{selected ? "✓" : "+"}</span>
+                    <span className="room-check">{selected ? (
+                        <Check size={16} aria-hidden="true" />
+                      ) : (
+                        <Plus size={16} aria-hidden="true" />
+                      )}</span>
                   </button>
                 );
               })
@@ -361,7 +374,8 @@ export default function RoomPage() {
                   key={user.userId}
                   onClick={() => toggleUser(user)}
                 >
-                  {user.nickname} ×
+                  {user.nickname}
+                  <X size={14} aria-hidden="true" />
                 </button>
               ))}
             </div>
