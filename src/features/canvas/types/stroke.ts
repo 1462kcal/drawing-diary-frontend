@@ -13,4 +13,13 @@ export interface Stroke {
   opacity: number;
 
   tool: Tool;
+
+  // 채우기(bucket) 결과: 칠해진 영역을 이미지로 저장
+  fill?: {
+    src: string; // data URL (PNG)
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
 }

@@ -6,6 +6,7 @@ export interface CanvasLayer {
 
   visible: boolean;
   opacity: number;
+  locked?: boolean;
 
   strokes: Stroke[];
 }

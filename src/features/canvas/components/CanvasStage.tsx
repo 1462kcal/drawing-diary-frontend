@@ -6,6 +6,7 @@ import Konva from "konva";
 import { Stage, Layer, Line, Image as KonvaImage } from "react-konva";
 
 import useCanvas from "../hooks/useCanvas";
+import FillImage from "./FillImage";
 import { useCanvasStore } from "../store/canvasStore";
 import { useGuideStore } from "../store/guideStore";
 import { toImageSrc } from "../utils/draftRooms";
@@ -16,7 +17,7 @@ const CANVAS_HEIGHT = 700;
 // 내보내기(발행/임시저장) 때 이 이름의 레이어를 숨김
 export const GUIDE_LAYER_NAME = "guide-layer";
 
-const CanvasStage = forwardRef<Konva.Stage, {}>((_, ref) => {
+const CanvasStage = forwardRef<Konva.Stage, object>((_, ref) => {
   const { layers, startDrawing, draw, endDrawing } = useCanvas();
 
   // 캔버스는 1000x700 고정 해상도로 그리고, 화면 폭에 맞춰 CSS로 축소해서 보여줌
@@ -220,21 +221,27 @@ const CanvasStage = forwardRef<Konva.Stage, {}>((_, ref) => {
               visible={canvasLayer.visible}
               opacity={canvasLayer.opacity / 100}
             >
-              {canvasLayer.strokes.map((stroke) => (
-                <Line
-                  key={stroke.id}
-                  points={stroke.points}
-                  stroke={stroke.color}
-                  strokeWidth={stroke.strokeWidth}
-                  opacity={stroke.opacity / 100}
-                  lineCap="round"
-                  lineJoin="round"
-                  tension={0.5}
-                  globalCompositeOperation={
-                    stroke.tool === "eraser" ? "destination-out" : "source-over"
-                  }
-                />
-              ))}
+              {canvasLayer.strokes.map((stroke) =>
+                stroke.tool === "bucket" ? (
+                  <FillImage key={stroke.id} stroke={stroke} />
+                ) : (
+                  <Line
+                    key={stroke.id}
+                    points={stroke.points}
+                    stroke={stroke.color}
+                    strokeWidth={stroke.strokeWidth}
+                    opacity={stroke.opacity / 100}
+                    lineCap="round"
+                    lineJoin="round"
+                    tension={0.5}
+                    globalCompositeOperation={
+                      stroke.tool === "eraser"
+                        ? "destination-out"
+                        : "source-over"
+                    }
+                  />
+                ),
+              )}
             </Layer>
           ))}
         </Stage>

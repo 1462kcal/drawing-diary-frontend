@@ -329,7 +329,14 @@ export const useCanvasStore = create<CanvasStore>((set) => {
           return state;
         }
 
-        const lastStroke = state.undoStack[state.undoStack.length - 1];
+        const recorded = state.undoStack[state.undoStack.length - 1];
+
+        // undoStack에는 그리기 시작 순간(점 1개)의 복사본이 들어 있으므로,
+        // 레이어에 있는 "다 그린" 최신 획을 찾아 redo용으로 보관해야 함
+        const lastStroke =
+          state.layers
+            .flatMap((layer) => layer.strokes)
+            .find((stroke) => stroke.id === recorded.id) ?? recorded;
 
         const updatedLayers = state.layers.map((layer) => ({
           ...layer,
