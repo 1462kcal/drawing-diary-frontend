@@ -40,7 +40,9 @@ export default function Router() {
           {/* 알림 */}
           <Route path="/notifications" element={<NotificationsPage />} />
 
+          {/* 프로필 (내 것 / 다른 사람) */}
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/users/:userId" element={<ProfilePage />} />
         </Route>
       </Routes>
     </BrowserRouter>

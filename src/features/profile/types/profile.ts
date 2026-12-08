@@ -4,12 +4,13 @@ export interface ProfileUser {
   nickname: string;
   profileImageUrl: string | null;
 
-  // 현재 API에는 없으므로 선택값
   bio?: string;
 
-  // 현재 API에는 없으므로 선택값
   followerCount?: number;
   followingCount?: number;
+
+  // 타인 프로필에서만 의미 있음 (내가 팔로우 중인지)
+  isFollowing?: boolean;
 }
 
 export interface Diary {
@@ -37,4 +38,10 @@ export interface Activity {
 export interface Category {
   id: number;
   name: string;
+}
+
+export interface ProfilePatch {
+  nickname?: string;
+  profileImageUrl?: string;
+  bio?: string;
 }

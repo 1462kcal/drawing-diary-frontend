@@ -38,7 +38,13 @@ export default function FeedCard({ item, index = 0 }: FeedCardProps) {
   return (
     <article className={`feed-card feed-card-${index % 3}`}>
       <div className="feed-card-top">
-        <div className="feed-author">
+        <div
+          className="feed-author"
+          onClick={() =>
+            author.userId > 0 && navigate(`/users/${author.userId}`)
+          }
+          style={{ cursor: author.userId > 0 ? "pointer" : "default" }}
+        >
           <div className="feed-author-avatar">
             {author.profileImageUrl ? (
               <img src={author.profileImageUrl} alt="" />

@@ -1,135 +1,163 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { ApiError } from "../api/client";
+import { useAuthStore } from "../features/auth/store/authStore";
 
 import ProfileMini from "../features/profile/components/ProfileMini";
 import DiaryPage from "../features/profile/components/DiaryPage";
 import DiaryNavigator from "../features/profile/components/DiaryNavigator";
 import DiaryCalendar from "../features/profile/components/DiaryCalendar";
 import CategoryPanel from "../features/profile/components/CategoryPanel";
+import FollowListDialog from "../features/profile/components/FollowListDialog";
+import ProfileEditDialog from "../features/profile/components/ProfileEditDialog";
 
 import {
-  getMyProfile,
+  createCategory,
+  deleteCategory,
+  followUser,
+  getMyCategories,
   getMyDiaries,
+  getMyProfile,
+  getUserDiaries,
+  getUserProfile,
+  unfollowUser,
+  updateCategory,
 } from "../features/profile/services/profileService";
 
-import {
-  MOCK_USER,
-  MOCK_DIARIES,
-  MOCK_CATEGORIES,
-} from "../features/profile/mocks/diaryMock";
-
 import type {
-  ProfileUser,
-  Diary,
   Category,
+  Diary,
+  ProfileUser,
 } from "../features/profile/types/profile";
 
 import "../features/profile/styles/profile.css";
+import "../features/profile/styles/profile-extra.css";
 
-/**
- * 개발 중에는 Mock 데이터 사용
- *
- * API 연동 확인할 때 false로 변경
- */
-const USE_MOCK_DATA = false;
+type Dialog = "followers" | "followings" | "edit" | null;
+
+// 일기에 붙은 카테고리를 중복 없이 추출 (타인 프로필 / 카테고리 API 실패 시 사용)
+function deriveCategories(diaries: Diary[]): Category[] {
+  const map = new Map<number, Category>();
+
+  diaries.forEach((diary) => {
+    if (diary.categoryId != null && diary.categoryName) {
+      map.set(diary.categoryId, {
+        id: diary.categoryId,
+        name: diary.categoryName,
+      });
+    }
+  });
+
+  return Array.from(map.values());
+}
+
+// ========================================
+// 라우트 래퍼: 보는 사람이 바뀌면 상태를 새로 시작
+// ========================================
 
 export default function ProfilePage() {
+  const { userId } = useParams<{ userId: string }>();
+
+  return <ProfileContent key={userId ?? "me"} userParam={userId} />;
+}
+
+// ========================================
+// 실제 화면
+// ========================================
+
+function ProfileContent({ userParam }: { userParam: string | undefined }) {
   const navigate = useNavigate();
+
+  const myUserId = useAuthStore((state) => state.userId);
+
+  const targetUserId = userParam !== undefined ? Number(userParam) : myUserId;
+
+  const invalidTarget =
+    targetUserId === null ||
+    !Number.isInteger(targetUserId) ||
+    targetUserId <= 0;
+
+  const isMe = !invalidTarget && targetUserId === myUserId;
 
   const [user, setUser] = useState<ProfileUser | null>(null);
   const [diaries, setDiaries] = useState<Diary[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!invalidTarget);
+  const [errorMessage, setErrorMessage] = useState(
+    invalidTarget ? "잘못된 주소예요." : "",
+  );
 
-  /**
-   * 현재 보고 있는 일기의 index
-   */
   const [currentIndex, setCurrentIndex] = useState(0);
-
-  /**
-   * 선택된 카테고리
-   *
-   * null = 전체
-   */
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-
-  /**
-   * 현재 선택된 날짜
-   *
-   * Calendar에서 사용
-   */
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  /**
-   * 프로필 / 일기 데이터 조회
-   */
+  const [followBusy, setFollowBusy] = useState(false);
+  const [dialog, setDialog] = useState<Dialog>(null);
+
+  // ========================================
+  // 프로필 / 일기 / 카테고리 조회
+  // ========================================
+
   useEffect(() => {
+    if (invalidTarget || targetUserId === null) return;
+
+    let cancelled = false;
+
     const fetchProfile = async () => {
-      setLoading(true);
-
-      if (USE_MOCK_DATA) {
-        setUser(MOCK_USER);
-        setDiaries(MOCK_DIARIES);
-        setCategories(MOCK_CATEGORIES);
-
-        setLoading(false);
-        return;
-      }
-
       try {
-        const [profileData, diaryData] = await Promise.all([
-          getMyProfile(),
-          getMyDiaries(),
-        ]);
+        if (isMe) {
+          const [profileData, diaryData, categoryData] = await Promise.all([
+            getMyProfile(),
+            getMyDiaries(),
+            // 카테고리 API 실패 시 일기에서 추출해 대체
+            getMyCategories().catch(() => null),
+          ]);
 
-        setUser(profileData);
-        setDiaries(diaryData);
+          if (cancelled) return;
 
-        /**
-         * 별도의 카테고리 API가 없기 때문에
-         * 내 일기 데이터에서 카테고리를 추출한다.
-         *
-         * 같은 카테고리를 사용하는 일기가 여러 개 있어도
-         * 카테고리 패널에는 한 번만 표시한다.
-         */
-        const myCategories: Category[] = Array.from(
-          new Map(
-            diaryData
-              .filter(
-                (diary) =>
-                  diary.categoryId !== undefined &&
-                  diary.categoryId !== null &&
-                  diary.categoryName,
-              )
-              .map((diary) => [
-                diary.categoryId,
-                {
-                  id: diary.categoryId!,
-                  name: diary.categoryName!,
-                },
-              ]),
-          ).values(),
-        );
+          setUser(profileData);
+          setDiaries(diaryData);
+          setCategories(categoryData ?? deriveCategories(diaryData));
+        } else {
+          const [profileData, diaryData] = await Promise.all([
+            getUserProfile(targetUserId),
+            getUserDiaries(targetUserId),
+          ]);
 
-        setCategories(myCategories);
+          if (cancelled) return;
+
+          setUser(profileData);
+          setDiaries(diaryData);
+          setCategories(deriveCategories(diaryData));
+        }
       } catch (error) {
+        if (cancelled) return;
+
         console.error("프로필 조회 실패:", error);
 
-        setUser(null);
-        setDiaries([]);
-        setCategories([]);
+        setErrorMessage(
+          error instanceof ApiError && error.status === 404
+            ? "존재하지 않거나 탈퇴한 사용자예요."
+            : "프로필을 불러올 수 없습니다.",
+        );
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchProfile();
-  }, []);
 
-  /**
-   * 카테고리 적용된 일기
-   */
+    return () => {
+      cancelled = true;
+    };
+  }, [invalidTarget, targetUserId, isMe]);
+
+  // ========================================
+  // 일기 목록 / 이동
+  // ========================================
+
   const filteredDiaries = useMemo(() => {
     if (selectedCategory === null) {
       return diaries;
@@ -138,62 +166,30 @@ export default function ProfilePage() {
     return diaries.filter((diary) => diary.categoryId === selectedCategory);
   }, [diaries, selectedCategory]);
 
-  /**
-   * 현재 일기
-   */
   const currentDiary = filteredDiaries[currentIndex] ?? null;
 
-  /**
-   * 이전 일기
-   */
   const handlePrevious = () => {
-    if (filteredDiaries.length === 0) {
-      return;
-    }
+    if (filteredDiaries.length === 0) return;
 
-    setCurrentIndex((prev) => {
-      if (prev <= 0) {
-        return filteredDiaries.length - 1;
-      }
-
-      return prev - 1;
-    });
+    setCurrentIndex((prev) =>
+      prev <= 0 ? filteredDiaries.length - 1 : prev - 1,
+    );
   };
 
-  /**
-   * 다음 일기
-   */
   const handleNext = () => {
-    if (filteredDiaries.length === 0) {
-      return;
-    }
+    if (filteredDiaries.length === 0) return;
 
-    setCurrentIndex((prev) => {
-      if (prev >= filteredDiaries.length - 1) {
-        return 0;
-      }
-
-      return prev + 1;
-    });
+    setCurrentIndex((prev) =>
+      prev >= filteredDiaries.length - 1 ? 0 : prev + 1,
+    );
   };
 
-  /**
-   * 카테고리 변경
-   */
   const handleCategoryChange = (categoryId: number | null) => {
     setSelectedCategory(categoryId);
-
-    /**
-     * 카테고리를 바꾸면 첫 번째 일기부터
-     */
     setCurrentIndex(0);
-
     setSelectedDate(null);
   };
 
-  /**
-   * 날짜 선택
-   */
   const handleDateSelect = (date: string) => {
     setSelectedDate(date);
 
@@ -206,9 +202,101 @@ export default function ProfilePage() {
     }
   };
 
-  /**
-   * 로딩
-   */
+  // ========================================
+  // 팔로우 / 언팔로우
+  // ========================================
+
+  const handleToggleFollow = async () => {
+    if (!user || followBusy || isMe) return;
+
+    const willFollow = !user.isFollowing;
+
+    try {
+      setFollowBusy(true);
+
+      if (willFollow) {
+        await followUser(user.id);
+      } else {
+        await unfollowUser(user.id);
+      }
+
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              isFollowing: willFollow,
+              followerCount: Math.max(
+                0,
+                (prev.followerCount ?? 0) + (willFollow ? 1 : -1),
+              ),
+            }
+          : prev,
+      );
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "요청에 실패했어요.");
+
+      // 서버 상태와 어긋났을 수 있으니 다시 조회
+      getUserProfile(user.id)
+        .then(setUser)
+        .catch(() => undefined);
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  // ========================================
+  // 카테고리 편집 (내 프로필)
+  // ========================================
+
+  const handleCreateCategory = async (name: string) => {
+    const created = await createCategory(name);
+
+    setCategories((prev) => [...prev, created]);
+  };
+
+  const handleRenameCategory = async (categoryId: number, name: string) => {
+    await updateCategory(categoryId, name);
+
+    setCategories((prev) =>
+      prev.map((category) =>
+        category.id === categoryId ? { ...category, name } : category,
+      ),
+    );
+
+    setDiaries((prev) =>
+      prev.map((diary) =>
+        diary.categoryId === categoryId
+          ? { ...diary, categoryName: name }
+          : diary,
+      ),
+    );
+  };
+
+  const handleDeleteCategory = async (categoryId: number) => {
+    await deleteCategory(categoryId);
+
+    setCategories((prev) =>
+      prev.filter((category) => category.id !== categoryId),
+    );
+
+    // 서버처럼 일기는 남기고 카테고리만 비움
+    setDiaries((prev) =>
+      prev.map((diary) =>
+        diary.categoryId === categoryId
+          ? { ...diary, categoryId: undefined, categoryName: undefined }
+          : diary,
+      ),
+    );
+
+    if (selectedCategory === categoryId) {
+      handleCategoryChange(null);
+    }
+  };
+
+  // ========================================
+  // 렌더링
+  // ========================================
+
   if (loading) {
     return (
       <main className="profile-page">
@@ -221,15 +309,20 @@ export default function ProfilePage() {
     );
   }
 
-  /**
-   * 프로필 없음
-   */
   if (!user) {
     return (
       <main className="profile-page">
         <div className="profile-window">
           <div className="profile-state">
-            <span>프로필을 불러올 수 없습니다.</span>
+            <span>{errorMessage || "프로필을 불러올 수 없습니다."}</span>
+
+            <button
+              type="button"
+              className="pf-button"
+              onClick={() => navigate(-1)}
+            >
+              ← 돌아가기
+            </button>
           </div>
         </div>
       </main>
@@ -239,10 +332,6 @@ export default function ProfilePage() {
   return (
     <main className="profile-page">
       <div className="profile-window">
-        {/* ========================================
-            Window Header
-        ======================================== */}
-
         <header className="profile-window-header">
           <div className="window-controls">
             <span />
@@ -257,23 +346,21 @@ export default function ProfilePage() {
           <span className="window-title">{user.nickname}'s diary</span>
         </header>
 
-        {/* ========================================
-            Main Layout
-        ======================================== */}
-
         <div className="profile-layout">
-          {/* ======================================
-              LEFT
-          ====================================== */}
-
+          {/* LEFT */}
           <aside className="profile-left">
-            <ProfileMini user={user} />
+            <ProfileMini
+              user={user}
+              isMe={isMe}
+              followBusy={followBusy}
+              onToggleFollow={handleToggleFollow}
+              onEdit={() => setDialog("edit")}
+              onShowFollowers={() => setDialog("followers")}
+              onShowFollowings={() => setDialog("followings")}
+            />
           </aside>
 
-          {/* ======================================
-              CENTER
-          ====================================== */}
-
+          {/* CENTER */}
           <section className="profile-center">
             <div className="diary-book">
               <DiaryPage diary={currentDiary} />
@@ -284,13 +371,21 @@ export default function ProfilePage() {
                 onPrevious={handlePrevious}
                 onNext={handleNext}
               />
+
+              {currentDiary && (
+                <div className="pf-detail-link">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/diary/${currentDiary.id}`)}
+                  >
+                    댓글 · 좋아요 보기 →
+                  </button>
+                </div>
+              )}
             </div>
           </section>
 
-          {/* ======================================
-              RIGHT
-          ====================================== */}
-
+          {/* RIGHT */}
           <aside className="profile-right">
             <DiaryCalendar
               diaries={filteredDiaries}
@@ -302,13 +397,13 @@ export default function ProfilePage() {
               categories={categories}
               selectedCategory={selectedCategory}
               onSelectCategory={handleCategoryChange}
+              editable={isMe}
+              onCreate={handleCreateCategory}
+              onRename={handleRenameCategory}
+              onDelete={handleDeleteCategory}
             />
           </aside>
         </div>
-
-        {/* ========================================
-            Bottom Status Bar
-        ======================================== */}
 
         <footer className="profile-window-footer">
           <span>♡ personal diary archive</span>
@@ -316,6 +411,28 @@ export default function ProfilePage() {
           <span>{filteredDiaries.length} entries</span>
         </footer>
       </div>
+
+      {(dialog === "followers" || dialog === "followings") && (
+        <FollowListDialog
+          userId={user.id}
+          mode={dialog}
+          onSelectUser={(id) => {
+            setDialog(null);
+            navigate(id === myUserId ? "/profile" : `/users/${id}`);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+
+      {dialog === "edit" && isMe && (
+        <ProfileEditDialog
+          user={user}
+          onSaved={(result) =>
+            setUser((prev) => (prev ? { ...prev, ...result } : prev))
+          }
+          onClose={() => setDialog(null)}
+        />
+      )}
     </main>
   );
 }

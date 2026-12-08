@@ -2,19 +2,31 @@ import type { ProfileUser } from "../types/profile";
 
 interface ProfileMiniProps {
   user: ProfileUser;
+  isMe: boolean;
+
+  followBusy: boolean;
+
+  onToggleFollow: () => void;
+  onEdit: () => void;
+  onShowFollowers: () => void;
+  onShowFollowings: () => void;
 }
 
-export default function ProfileMini({ user }: ProfileMiniProps) {
+export default function ProfileMini({
+  user,
+  isMe,
+  followBusy,
+  onToggleFollow,
+  onEdit,
+  onShowFollowers,
+  onShowFollowings,
+}: ProfileMiniProps) {
   return (
     <section className="profile-mini">
       <div className="retro-titlebar">
         <span>PROFILE</span>
 
-        <div className="retro-buttons">
-          {/* <span />
-          <span />
-          <span /> */}
-        </div>
+        <div className="retro-buttons"></div>
       </div>
 
       <div className="profile-mini-content">
@@ -33,16 +45,44 @@ export default function ProfileMini({ user }: ProfileMiniProps) {
         <div className="profile-mini-divider" />
 
         <div className="profile-mini-meta">
-          <div>
+          <div
+            className="pf-clickable"
+            role="button"
+            tabIndex={0}
+            onClick={onShowFollowings}
+            onKeyDown={(e) => e.key === "Enter" && onShowFollowings()}
+          >
             <span>following</span>
-            <strong>0</strong>
+            <strong>{user.followingCount ?? 0}</strong>
           </div>
 
-          <div>
+          <div
+            className="pf-clickable"
+            role="button"
+            tabIndex={0}
+            onClick={onShowFollowers}
+            onKeyDown={(e) => e.key === "Enter" && onShowFollowers()}
+          >
             <span>followers</span>
-            <strong>0</strong>
+            <strong>{user.followerCount ?? 0}</strong>
           </div>
-          <div>팔로우/언팔로우 버튼 혹은 일기쓰기 버튼 넣을 것</div>
+        </div>
+
+        <div className="pf-actions">
+          {isMe ? (
+            <button type="button" className="pf-button" onClick={onEdit}>
+              프로필 수정
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`pf-button ${user.isFollowing ? "" : "primary"}`}
+              onClick={onToggleFollow}
+              disabled={followBusy}
+            >
+              {user.isFollowing ? "팔로잉 ✓" : "팔로우 +"}
+            </button>
+          )}
         </div>
       </div>
     </section>
