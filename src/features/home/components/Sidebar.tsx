@@ -1,4 +1,4 @@
-import { PenLine } from "lucide-react";
+import { PenLine, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 import ProfileSummary from "./ProfileSummary";
 import HomeNavigation from "./HomeNavigation";
@@ -43,7 +43,19 @@ export default function Sidebar({
 
       <div className="sidebar-footer">
         <ProfileSummary user={user} loading={loading} />
-        {!loading && user && <LogoutButton />}
+        {!loading && user && (
+          <>
+            <Link
+              to="/settings"
+              className="icon-btn"
+              aria-label="설정"
+              title="설정"
+            >
+              <Settings size={18} aria-hidden="true" />
+            </Link>
+            <LogoutButton />
+          </>
+        )}
       </div>
     </aside>
   );

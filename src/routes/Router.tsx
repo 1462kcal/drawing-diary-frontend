@@ -8,6 +8,7 @@ import ProfilePage from "../pages/ProfilePage";
 import RoomPage from "../pages/RoomPage";
 import DiaryDetailPage from "../pages/DiaryDetailPage";
 import NotificationsPage from "../pages/NotificationsPage";
+import SettingsPage from "../pages/SettingsPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
@@ -39,6 +40,9 @@ export default function Router() {
 
           {/* 알림 */}
           <Route path="/notifications" element={<NotificationsPage />} />
+
+          {/* 설정 */}
+          <Route path="/settings" element={<SettingsPage />} />
 
           {/* 프로필 (내 것 / 다른 사람) */}
           <Route path="/profile" element={<ProfilePage />} />

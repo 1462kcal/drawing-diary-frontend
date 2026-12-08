@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { KeyboardEvent } from "react";
+import TagSuggestions from "../../search/components/TagSuggestions";
 
 import { getMyCategories } from "../services/publishService";
 
@@ -95,6 +96,11 @@ export default function PublishDialog({
     setTagInput("");
 
     return next;
+  };
+
+  const pickSuggestion = (name: string) => {
+    setTags((prev) => withTag(prev, name));
+    setTagInput("");
   };
 
   const handleTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -220,6 +226,12 @@ export default function PublishDialog({
               disabled={submitting || tags.length >= MAX_TAGS}
             />
           </div>
+          <TagSuggestions
+            query={tagInput}
+            selected={tags}
+            disabled={submitting || tags.length >= MAX_TAGS}
+            onPick={pickSuggestion}
+          />
 
           {error && <p className="pd-error">{error}</p>}
         </div>

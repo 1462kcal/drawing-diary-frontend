@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import type { KeyboardEvent } from "react";
+import TagSuggestions from "../../search/components/TagSuggestions";
 
 import "../../canvas/styles/dialogs.css";
 import type { DiaryDetail, Visibility } from "../types/diary";
@@ -66,6 +67,11 @@ export default function DiaryEditDialog({
     setTags(next);
     setTagInput("");
     return next;
+  };
+
+  const pickSuggestion = (name: string) => {
+    setTags((prev) => withTag(prev, name));
+    setTagInput("");
   };
 
   const handleTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -180,6 +186,12 @@ export default function DiaryEditDialog({
               disabled={submitting || tags.length >= MAX_TAGS}
             />
           </div>
+          <TagSuggestions
+            query={tagInput}
+            selected={tags}
+            disabled={submitting || tags.length >= MAX_TAGS}
+            onPick={pickSuggestion}
+          />
 
           {error && <p className="pd-error">{error}</p>}
         </div>
