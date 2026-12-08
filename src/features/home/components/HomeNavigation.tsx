@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Bell, BookOpen, Flame, House, Trophy } from "lucide-react";
+import { Bell, BookOpen, Compass, House, Trophy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 interface NavItem {
@@ -11,7 +11,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { to: "/", label: "피드", icon: House, end: true },
-  { to: "/popular", label: "인기", icon: Flame },
+  { to: "/popular", label: "탐색", icon: Compass },
   { to: "/ranking", label: "랭킹", icon: Trophy },
   { to: "/notifications", label: "알림", icon: Bell },
   { to: "/profile", label: "내 일기장", icon: BookOpen },

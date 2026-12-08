@@ -17,7 +17,7 @@ const tabInfo = {
     description: "팔로우한 친구들의 오늘",
   },
   popular: {
-    title: "인기 일기",
+    title: "탐색",
     description: "새로 올라온 공개 그림일기",
   },
   ranking: {

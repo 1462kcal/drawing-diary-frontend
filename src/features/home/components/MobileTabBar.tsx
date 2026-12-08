@@ -1,10 +1,10 @@
 import { NavLink } from "react-router-dom";
-import { BookOpen, Flame, House, Plus, Trophy } from "lucide-react";
+import { BookOpen, Compass, House, Plus, Trophy } from "lucide-react";
 import { useCreateDiary } from "../hooks/useCreateDiary";
 
 const tabs = [
   { to: "/", label: "피드", icon: House, end: true },
-  { to: "/popular", label: "인기", icon: Flame },
+  { to: "/popular", label: "탐색", icon: Compass },
 ];
 
 const tabsAfter = [
